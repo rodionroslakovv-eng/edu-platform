@@ -10,6 +10,7 @@ import { db } from './drizzle'
 import { previewLifetime, prunePreviews, readPreview, removePreview, savePreview } from './preview-storage'
 
 const previewCookie = 'femo7-preview'
+const guestCookie = 'femo7-guest'
 const previewPrice = 3990
 const accessDaysMs = subscriptionDays * 86_400_000
 
@@ -46,12 +47,31 @@ function sampleSubscriptions(now: number) {
   return { physics: end, algebra: end }
 }
 
-export function startPreview(event: H3Event, sample: boolean, name = '') {
-  if (!allowPreview(event)) throw createError({ statusCode: 404 })
-  const origin = getRequestHeader(event, 'origin')
-  if (origin && origin !== getRequestURL(event).origin) throw createError({ statusCode: 403 })
+function publicGuestId(event: H3Event) {
+  const id = getCookie(event, guestCookie)
+  return id && /^[A-Za-z0-9_-]{32}$/.test(id) ? id : undefined
+}
 
-  const port = getRequestURL(event).port || '80'
+export function startPreview(event: H3Event, sample: boolean, name = '') {
+  const publicGuest = isPublicDemo() && sample
+  if (!publicGuest && !allowPreview(event)) throw createError({ statusCode: 404 })
+  const url = getRequestURL(event)
+  const origin = getRequestHeader(event, 'origin')
+  if (origin && origin !== url.origin) throw createError({ statusCode: 403 })
+
+  if (publicGuest) {
+    const id = publicGuestId(event) ?? randomBytes(24).toString('base64url')
+    setCookie(event, guestCookie, id, {
+      httpOnly: true,
+      sameSite: 'strict',
+      secure: url.protocol === 'https:',
+      path: '/',
+      maxAge: previewLifetime
+    })
+    return
+  }
+
+  const port = url.port || '80'
   const now = Date.now()
   prunePreviews(port, now)
   const id = randomBytes(24).toString('base64url')
@@ -65,13 +85,20 @@ export function startPreview(event: H3Event, sample: boolean, name = '') {
 }
 
 export function endPreview(event: H3Event) {
+  if (isPublicDemo()) {
+    deleteCookie(event, guestCookie, { path: '/' })
+    return
+  }
   const preview = previewSession(event)
   if (preview) removePreview(preview.port, preview.id)
   deleteCookie(event, previewCookie, { path: '/' })
 }
 
 export async function readLearner(event: H3Event) {
-  if (isPublicDemo()) return { id: 'public-demo', name: '', preview: true }
+  if (isPublicDemo()) {
+    const id = publicGuestId(event)
+    return id ? { id: `guest:${createHash('sha256').update(id).digest('hex')}`, name: '', preview: true } : null
+  }
   const auth = getAuth()
   const session = await auth?.api.getSession({ headers: event.headers })
   if (session?.user) return { id: session.user.id, name: session.user.name, preview: false }

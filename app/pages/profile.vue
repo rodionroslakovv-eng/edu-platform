@@ -101,7 +101,7 @@ useSeoMeta({ title: 'Профиль' })
           :disabled="exiting"
           @click="exit"
         >
-          <UIcon name="i-lucide-log-out" /> {{ access?.account?.preview ? 'Завершить демо' : 'Выйти из аккаунта' }}
+          <UIcon name="i-lucide-log-out" /> {{ access?.publicDemo ? 'Завершить просмотр' : access?.account?.preview ? 'Завершить демо' : 'Выйти из аккаунта' }}
         </button>
         <p
           v-if="exitError"

@@ -19,7 +19,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const app = useNuxtApp()
   const learner = import.meta.client && app.isHydrating && access.value ? access.value : await refreshAccess()
 
-  if (learner.publicDemo && ['/login', '/register'].includes(to.path)) return navigateTo('/home')
+  if (learner.publicDemo && ((accountPages.has(to.path) && to.path !== '/home') || (learningPage && !learner.account))) {
+    return navigateTo('/home')
+  }
   if (learningPage && !learner.account && !subjectPage) return navigateTo('/home')
   if (subjectPage && !learner.subscriptions[courseSlug as SubjectSlug]) {
     return abortNavigation(createError({

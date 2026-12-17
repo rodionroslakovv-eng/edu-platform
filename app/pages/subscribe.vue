@@ -342,8 +342,8 @@ async function reset() {
             {{ busy ? 'Открываем демо…' : 'Попробовать в демо' }}
           </button>
           <NuxtLink
-            v-if="access?.previewEnabled && !access.account && !access.accountEnabled"
-            :to="{ path: '/register', query: { returnTo: redirect } }"
+            v-if="access?.previewEnabled && !access.account"
+            :to="{ path: '/register', query: { demo: '1', returnTo: redirect } }"
             class="studio-flow-button studio-flow-secondary"
           >Создать демо-аккаунт <UIcon name="i-lucide-arrow-up-right" /></NuxtLink>
           <p

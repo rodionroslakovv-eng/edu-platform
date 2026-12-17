@@ -56,13 +56,16 @@ async function preview() {
         <span
           v-if="access?.account?.preview"
           class="study-preview-label"
-        ><UIcon name="i-lucide-eye" /> Демо</span>
+        ><UIcon name="i-lucide-eye" /> {{ access.publicDemo ? 'Гостевой доступ' : 'Демо' }}</span>
         <h1>{{ courses.length ? 'Мои предметы' : 'Учебный кабинет' }}</h1>
         <p v-if="courses.length && displayName">
           Привет, {{ displayName }}!
         </p>
         <p v-else-if="!courses.length && access?.account">
           Когда подписка будет оплачена, здесь появятся выбранные предметы и твой учебный план.
+        </p>
+        <p v-else-if="!courses.length && access?.publicDemo">
+          Открой уроки физики и алгебры без регистрации.
         </p>
         <p v-else-if="!courses.length">
           Создай аккаунт и выбери предметы, которые хочешь изучать.
@@ -85,10 +88,12 @@ async function preview() {
           class="study-home-access"
         >
           <NuxtLink
+            v-if="!access?.publicDemo"
             to="/register"
             class="study-action study-action-coral"
           >Создать аккаунт <UIcon name="i-lucide-arrow-right" /></NuxtLink>
           <NuxtLink
+            v-if="!access?.publicDemo"
             to="/login"
             class="study-action study-action-outline"
           >Войти</NuxtLink>
@@ -99,7 +104,7 @@ async function preview() {
             :disabled="!interactive || working"
             @click="preview"
           >
-            {{ working ? 'Открываем…' : 'Посмотреть демо' }}
+            {{ working ? 'Открываем…' : access.publicDemo ? 'Открыть уроки' : 'Посмотреть демо' }}
           </button>
         </div>
         <div
