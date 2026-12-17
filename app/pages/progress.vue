@@ -9,153 +9,150 @@ const subjects = computed(() => courses.value.map(course => ({
   done: course.lessons.filter(lesson => completed.value.includes(lessonPath(course, lesson))).length
 })))
 const count = computed(() => subjects.value.reduce((sum, subject) => sum + subject.done, 0))
-const percentage = computed(() => totalLessons.value ? Math.round(count.value / totalLessons.value * 100) : 0)
-
+const weekly = computed(() => Math.min(100, Math.round(lessonsThisWeek.value / activity.value.weeklyGoal * 100)))
+function state(path: string) {
+  if (completed.value.includes(path)) return 'Пройдено'
+  return activity.value.capsules[path] ? 'Продолжить' : 'Начать'
+}
 useSeoMeta({ title: 'Мой прогресс' })
 </script>
 
 <template>
-  <div class="page-container feature-page studio-support studio-progress">
-    <FeatureHeader
-      title="Мой прогресс"
-      description="Уроки по предметам и результат за текущую неделю."
-      icon="i-lucide-chart-no-axes-column-increasing"
+  <div class="page-container studio-support report-page">
+    <header>
+      <h1>Мой прогресс</h1>
+      <NuxtLink
+        to="/parent"
+        class="button button-outline"
+      >
+        <UIcon name="i-lucide-file-chart-column" /> Отчёт для родителей
+      </NuxtLink>
+    </header>
+    <div
+      v-if="subjects.length"
+      class="report-overview"
     >
-      <template #actions>
-        <NuxtLink
-          to="/parent"
-          class="button button-outline"
-        >
-          <UIcon name="i-lucide-file-chart-column" /> Отчёт для родителей
-        </NuxtLink>
-      </template>
-    </FeatureHeader>
-    <div class="studio-metrics">
-      <section
-        class="studio-metric studio-metric-primary"
-        aria-labelledby="overall-progress"
-      >
-        <div>
-          <h2 id="overall-progress">
-            Пройдено уроков
-          </h2>
-          <p class="studio-stat">
-            {{ count }} <small>из {{ totalLessons }}</small>
-          </p>
-          <NuxtLink
-            to="/path"
-            class="studio-metric-link"
-          >
-            Открыть мой путь <UIcon name="i-lucide-arrow-up-right" />
-          </NuxtLink>
-        </div>
+      <NextCapsule />
+      <section class="week-summary">
         <div
-          class="studio-dial"
-          :style="{ '--progress': `${percentage}%` }"
-          :aria-label="`Общий прогресс ${percentage}%`"
-          role="img"
+          class="week-ring"
+          :style="{ '--weekly': weekly + '%' }"
         >
-          <span>{{ percentage }}%</span>
+          <UIcon name="i-lucide-target" />
         </div>
-      </section>
-      <section
-        class="studio-metric studio-metric-secondary"
-        aria-labelledby="weekly-progress"
-      >
         <div>
-          <h2 id="weekly-progress">
-            На этой неделе
-          </h2>
-          <p class="studio-stat">
-            {{ lessonsThisWeek }} <small>из {{ activity.weeklyGoal }}</small>
-          </p>
+          <h2>Уроков на неделю</h2>
+          <p><strong>{{ lessonsThisWeek }}</strong> из {{ activity.weeklyGoal }}</p>
           <NuxtLink
             to="/goal"
-            class="studio-metric-link"
+            class="studio-text-link"
           >
-            Настроить цель <UIcon name="i-lucide-arrow-up-right" />
+            {{ weekly === 100 ? 'Цель достигнута' : 'План на неделю' }} <UIcon name="i-lucide-arrow-right" />
           </NuxtLink>
         </div>
-        <UIcon
-          name="i-lucide-target"
-          class="studio-metric-icon"
-        />
       </section>
     </div>
     <section
-      class="studio-section"
-      aria-labelledby="subject-progress"
+      v-if="subjects.length"
+      class="report-index"
     >
-      <div class="studio-section-head">
-        <h2 id="subject-progress">
-          Прогресс по предметам
-        </h2>
+      <header>
+        <h2>Пройдено уроков <span>{{ count }} из {{ totalLessons }}</span></h2>
         <NuxtLink
           class="studio-text-link"
           to="/achievements"
         >
-          Достижения <UIcon name="i-lucide-arrow-up-right" />
+          <UIcon name="i-lucide-medal" /> Достижения
         </NuxtLink>
-      </div>
-      <ul
-        v-if="subjects.length"
-        class="studio-course-stats"
-      >
-        <li
-          v-for="{ course, done } in subjects"
-          :key="course.slug"
-        >
-          <NuxtLink
-            class="studio-card studio-course-stat"
-            :to="`/subjects/${course.slug}`"
-            :style="{ '--subject': course.color, '--tint': course.tint }"
-          >
-            <span class="studio-course-stat-label">
-              <span class="subject-icon"><UIcon :name="course.icon" /></span>
-              <strong>{{ course.title }}</strong>
-              <UIcon
-                name="i-lucide-arrow-up-right"
-                class="studio-course-arrow"
-              />
-            </span>
-            <progress
-              :value="done"
-              :max="course.lessons.length"
-              :aria-label="`Прогресс по предмету ${course.title}`"
-            />
-            <span class="studio-meta">{{ done }} из {{ course.lessons.length }} уроков</span>
-          </NuxtLink>
-        </li>
-      </ul>
+      </header>
       <div
-        v-else
-        class="studio-card progress-empty"
+        v-for="{ course, done } in subjects"
+        :key="course.slug"
+        class="report-row"
+        :style="{ '--subject': course.color, '--tint': course.tint }"
       >
-        <p>Подключи предмет, чтобы отслеживать пройденные уроки.</p>
         <NuxtLink
-          class="button button-dark"
-          to="/subscribe"
+          class="report-course"
+          :to="'/subjects/' + course.slug"
         >
-          Выбрать предмет <UIcon
-            name="i-lucide-arrow-up-right"
-            aria-hidden="true"
-          />
+          <span><UIcon :name="course.icon" /></span>
+          {{ course.title }}
+          <UIcon name="i-lucide-arrow-up-right" />
         </NuxtLink>
+        <div class="report-lessons">
+          <NuxtLink
+            v-for="lesson in course.lessons"
+            :key="lesson.slug"
+            :to="lessonPath(course, lesson)"
+            :data-done="completed.includes(lessonPath(course, lesson))"
+          >
+            <UIcon :name="completed.includes(lessonPath(course, lesson)) ? 'i-lucide-circle-check' : 'i-lucide-circle-play'" />
+            <div>
+              <strong>{{ lesson.title }}</strong>
+              <small>{{ state(lessonPath(course, lesson)) }} · {{ lesson.minutes }} мин</small>
+            </div>
+          </NuxtLink>
+        </div>
+        <div class="report-meter">
+          {{ done }} / {{ course.lessons.length }}
+          <progress
+            :value="done"
+            :max="course.lessons.length"
+            :aria-label="'Прогресс по предмету ' + course.title"
+          />
+        </div>
       </div>
     </section>
+    <NuxtLink
+      v-else
+      class="button button-dark"
+      to="/subscribe"
+    >
+      Выбрать предмет <UIcon name="i-lucide-arrow-up-right" />
+    </NuxtLink>
   </div>
 </template>
 
 <style scoped>
-.progress-empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: clamp(13px, 2.5vw, 25px);
-  background: #fdf9f1;
+.report-page { display: grid; gap: 22px; align-content: start; padding-bottom: 45px; }
+header, .week-summary, .report-course, .report-lessons a { display: flex; align-items: center; gap: 12px; }
+header { justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: clamp(32px, 3.4vw, 48px); }
+h1, h2 { font-weight: 820; line-height: 1.14; letter-spacing: -.04em; }
+h2 { font-size: clamp(20px, 1.9vw, 26px); }
+.report-overview { display: grid; grid-template-columns: 1.7fr minmax(320px, 1fr); gap: 18px; }
+.week-summary, .report-index { border-radius: 22px; border: 1px solid var(--studio-line); background: var(--studio-paper); }
+.week-summary { justify-content: center; gap: 20px; padding: 20px; }
+.week-summary p { font-size: 16px; font-weight: 650; color: var(--studio-muted); margin: 6px 0 13px; }
+.week-summary strong { font-size: 34px; color: var(--studio-ink); }
+.week-ring { display: grid; flex: none; place-items: center; width: clamp(76px, 7.6vw, 118px); aspect-ratio: 1; background: conic-gradient(#36b993 var(--weekly), var(--studio-line) 0); border-radius: 50%; }
+.week-ring::before, .week-ring .iconify { grid-area: 1 / 1; }
+.week-ring::before { content: ''; width: 86%; height: 86%; background: var(--studio-paper); border-radius: 50%; }
+.week-ring .iconify { color: #38a684; font-size: 36px; }
+.report-index { padding-inline: clamp(14px, 2vw, 28px); }
+.report-index header { padding-block: 21px; }
+.report-index h2 span { font-size: 16px; margin-left: 8px; color: var(--studio-muted); letter-spacing: normal; }
+.report-row { display: grid; grid-template-columns: minmax(155px, .6fr) 2fr 76px; gap: 16px; align-items: center; padding-block: 12px; border-top: 1px solid var(--studio-line); }
+.report-course { font-weight: 800; }
+.report-course > span:not(.iconify) { background: var(--tint); color: var(--subject); display: grid; place-items: center; width: 41px; height: 41px; border-radius: 12px; font-size: 22px; }
+.report-course > .iconify, .report-lessons small { color: var(--studio-muted); }
+.report-lessons { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.report-lessons a { padding: 9px 12px; border-radius: 13px; font-size: 14px; line-height: 1.4; }
+.report-lessons a:hover, .report-course:hover { background: color-mix(in srgb, var(--subject) 10%, transparent); border-radius: 12px; }
+.report-lessons small { display: block; margin-top: 3px; font-size: 13px; }
+.report-lessons .iconify { flex: none; font-size: 20px; color: var(--studio-muted); }
+.report-lessons [data-done=true] .iconify { color: #35a380; }
+.report-meter { display: grid; gap: 7px; text-align: right; font-size: 14px; font-weight: 800; }
+.report-meter progress { width: 100%; height: 6px; background: var(--studio-line); }
+@media (max-width: 1080px) {
+  .report-overview { grid-template-columns: 1fr; }
+  .week-summary { justify-content: start; }
+  .report-row { grid-template-columns: 1fr 70px; }
+  .report-lessons { grid-area: 2 / 1 / auto / -1; }
 }
-
-.progress-empty p { color: #4a586a; font-size: 14px; font-weight: 650; line-height: 1.5; }
+@media (max-width: 600px) {
+  .report-lessons { grid-template-columns: 1fr; }
+  .report-lessons a { padding: 6px 4px; }
+  .week-summary { padding: 16px; gap: 14px; }
+}
 </style>

@@ -17,7 +17,8 @@ export default defineNuxtConfig({
     '~/assets/css/studio-path.css',
     '~/assets/css/studio-lessons.css',
     '~/assets/css/studio-signup.css',
-    '~/assets/css/studio-workspace.css'
+    '~/assets/css/studio-workspace.css',
+    '~/assets/css/theme.css'
   ],
   colorMode: { preference: 'light', fallback: 'light' },
 

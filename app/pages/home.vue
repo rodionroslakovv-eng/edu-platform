@@ -9,10 +9,6 @@ const { access, assessments, catalog, courses, refreshAccess } = useFemoAccess()
 const working = ref(false)
 const interactive = ref(false)
 const message = ref('')
-const recommended = computed(() =>
-  catalog.value.find(entry => activity.value.review.includes(entry.path))
-  ?? catalog.value.find(entry => !completed.value.includes(entry.path)))
-const returningToReview = computed(() => recommended.value && activity.value.review.includes(recommended.value.path))
 const displayName = computed(() => activity.value.name || access.value?.account?.name)
 const finishedLessons = computed(() => catalog.value.filter(entry => completed.value.includes(entry.path)).length)
 const showDiagnostic = computed(() => {
@@ -45,6 +41,7 @@ async function preview() {
       :class="{ 'study-home-empty': !courses.length }"
     >
       <img
+        v-if="!courses.length"
         class="study-home-art"
         src="/images/femo-science-lab-720.webp"
         width="720"
@@ -62,7 +59,7 @@ async function preview() {
           Привет, {{ displayName }}!
         </p>
         <p v-else-if="!courses.length && access?.account">
-          Когда подписка будет оплачена, здесь появятся выбранные предметы и твой учебный план.
+          Выбери предметы, чтобы открыть уроки и собрать свой учебный план.
         </p>
         <p v-else-if="!courses.length">
           Создай аккаунт и выбери предметы, которые хочешь изучать.
@@ -124,9 +121,9 @@ async function preview() {
     </header>
 
     <section
-      v-if="showDiagnostic || recommended"
+      v-if="showDiagnostic || courses.length"
       class="study-home-focus"
-      :class="{ 'study-home-focus-single': !showDiagnostic || !recommended }"
+      :class="{ 'study-home-focus-single': !showDiagnostic || !courses.length }"
       aria-label="Ближайшие действия"
     >
       <NuxtLink
@@ -141,32 +138,7 @@ async function preview() {
         </div>
         <span class="study-home-diagnostic-action">Пройти диагностику <UIcon name="i-lucide-arrow-up-right" /></span>
       </NuxtLink>
-      <div
-        v-if="recommended"
-        class="study-next"
-      >
-        <div class="study-next-content">
-          <p class="study-next-kicker">
-            <UIcon :name="recommended.course.icon" />
-            <span>{{ recommended.course.title }} · {{ returningToReview ? 'Рекомендация к повторению' : 'Продолжить обучение' }}</span>
-          </p>
-          <h2>{{ recommended.lesson.title }}</h2>
-          <p class="study-next-description">
-            {{ recommended.lesson.description }}
-          </p>
-          <div class="study-next-actions">
-            <NuxtLink
-              :to="recommended.path"
-              class="study-action study-action-light"
-            >{{ returningToReview ? 'Повторить урок' : 'Открыть урок' }} <UIcon name="i-lucide-arrow-right" /></NuxtLink>
-            <span><UIcon name="i-lucide-clock-3" /> {{ recommended.lesson.minutes }} мин</span>
-          </div>
-        </div>
-        <span
-          class="study-next-mark"
-          aria-hidden="true"
-        >{{ recommended.course.mark }}</span>
-      </div>
+      <NextCapsule v-if="courses.length" />
     </section>
 
     <SubjectCatalog
@@ -191,3 +163,19 @@ async function preview() {
     </div>
   </div>
 </template>
+
+<style scoped>
+.workspace-main .study-home .study-home-heading:not(.study-home-empty) {
+  min-height: 0;
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.study-home-heading:not(.study-home-empty) .study-home-heading-content { max-width: none; }
+@media (min-width: 1060px) {
+  .study-home-heading:not(.study-home-empty) .study-home-heading-content { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .study-home-overview { grid-area: 1 / 2 / span 3; margin: 0; gap: 18px; }
+  .study-preview-label { justify-self: start; }
+}
+</style>

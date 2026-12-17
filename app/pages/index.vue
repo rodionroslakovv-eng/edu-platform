@@ -24,21 +24,21 @@ const questions = [
 <template>
   <div class="studio-landing">
     <section
-      class="studio-hero"
+      class="studio-hero science-hero"
       aria-labelledby="hero-title"
     >
       <div class="studio-public-container studio-hero-layout">
         <div class="studio-hero-copy">
           <p class="studio-hero-label">
             <span><UIcon name="i-lucide-scan-line" /></span>
-            5 предметов · 7 класс
+            7 класс · 5 предметов
           </p>
           <h1 id="hero-title">
             Мир точных
             <span>и естественных наук</span>
           </h1>
           <p class="studio-hero-description">
-            От движения тел до устройства клетки. В капсулах FEMO можно увидеть, как работает правило, проверить догадку на модели и применить новое в задаче.
+            Исследуй модели, разбирай задачи по шагам и проверяй себя. Начни с вопроса или пройди диагностику, чтобы выбрать первую тему.
           </p>
           <div class="studio-hero-actions">
             <NuxtLink
@@ -56,18 +56,7 @@ const questions = [
             <UIcon name="i-lucide-circle-check" /> {{ entryQuestions.length }} вопросов бесплатно и без регистрации
           </p>
         </div>
-        <figure class="studio-hero-art">
-          <img
-            class="science-art"
-            src="/images/femo-science-lab.webp"
-            srcset="/images/femo-science-lab-720.webp 720w, /images/femo-science-lab.webp 1200w"
-            sizes="(max-width: 760px) calc(100vw - 32px), (min-width: 1440px) 680px, 50vw"
-            width="1200"
-            height="900"
-            fetchpriority="high"
-            alt="Лабораторная колба, орбитальная модель и образец папоротника на светлом стенде"
-          >
-        </figure>
+        <DiagnosticPreview />
       </div>
     </section>
 
@@ -96,7 +85,18 @@ const questions = [
             </li>
           </ol>
         </div>
-        <DiagnosticPreview />
+        <figure class="studio-hero-art">
+          <img
+            class="science-art"
+            src="/images/femo-science-lab.webp"
+            srcset="/images/femo-science-lab-720.webp 720w, /images/femo-science-lab.webp 1200w"
+            sizes="(max-width: 760px) calc(100vw - 32px), (min-width: 1440px) 680px, 50vw"
+            width="1200"
+            height="900"
+            decoding="async"
+            alt="Лабораторная колба, орбитальная модель и образец папоротника на светлом стенде"
+          >
+        </figure>
       </section>
 
       <section
@@ -128,3 +128,41 @@ const questions = [
     </div>
   </div>
 </template>
+
+<style scoped>
+.studio-public-site .studio-landing .science-hero {
+  color: #fafbff;
+  background:
+    radial-gradient(ellipse at 78% 96%, #385487, transparent 59%),
+    radial-gradient(ellipse at 15% 15%, #25475a, transparent 52%),
+    #101d38;
+  border: none;
+}
+.science-hero::before { background: radial-gradient(circle, #b6d9ff4a 1px, transparent 1.2px) 0 0 / 25px 25px; }
+.science-hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 7% -11% -37% 43%;
+  border: 1px solid #b4dcff40;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  box-shadow: 0 0 0 52px #a9cfff0c, 0 0 0 104px #a9cfff0c;
+}
+.science-hero .studio-hero-layout { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: clamp(32px, 4vw, 60px); padding-block: clamp(40px, 5vw, 76px); }
+.science-hero .studio-hero-copy h1 { color: #fff; font-size: clamp(40px, 13.2cqi, 78px); line-height: 1.025; letter-spacing: -.045em; }
+.science-hero .studio-hero-copy h1 span { color: #a8f3d9; }
+.science-hero .studio-hero-label { width: fit-content; border: 1px solid #ffffff35; background: #ffffff0f; padding: 6px 14px 6px 8px; border-radius: 24px; color: #fff; }
+.science-hero .studio-hero-label > span { background: none; color: #a8f3d9; }
+.science-hero .studio-hero-description { color: #dae4f2; max-width: 42ch; }
+.science-hero .studio-hero-meta, .science-hero .studio-hero-meta .iconify { color: #bcd1eb; }
+.studio-landing .science-hero .studio-public-primary { color: #192946; background: #ffbd88; border-color: #ffbd88; }
+.studio-landing .science-hero .studio-public-primary:hover { background: #ffdab8; }
+.studio-landing .science-hero .studio-public-text-link { color: white; }
+@media (max-width: 850px) {
+  .science-hero .studio-hero-layout { grid-template-columns: 1fr; padding-block: 28px; gap: 22px; }
+  .science-hero .studio-hero-copy h1 { font-size: clamp(32px, 9.6vw, 56px); }
+  .science-hero .studio-hero-description { font-size: 15px; max-width: 50ch; }
+}
+</style>

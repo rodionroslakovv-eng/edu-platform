@@ -1,0 +1,226 @@
+/* Keep the lesson canvas, diagrams and constellation map in their original colours. */
+html.dark {
+  color-scheme: dark;
+  --canvas: #0d1422;
+  --paper: #182335;
+  --raised: #223147;
+  --ink: #edf3fc;
+  --muted: #b6c5da;
+  --line: #34455f;
+  --sidebar: #111c2c;
+  --brand: #ffad90;
+  --brand-soft: #3e2c30;
+  --studio-ink: var(--ink);
+  --studio-muted: var(--muted);
+  --studio-paper: var(--paper);
+  --studio-line: var(--line);
+  --studio-canvas: var(--canvas);
+  --studio-coral: var(--brand);
+  --studio-coral-soft: var(--brand-soft);
+  --studio-lilac: #302e4e;
+  --femo-logo-text: var(--ink);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+html.dark .study-shell {
+  --ink: #edf3fc;
+  --muted: #b6c5da;
+  --line: #34455f;
+  --brand: #ffad90;
+  --brand-soft: #3e2c30;
+}
+
+html.dark :is(.study-shell, .studio-flow, .capsule, .learning-program) {
+  --study-ink: var(--ink);
+  --study-muted: var(--muted);
+  --study-line: var(--line);
+  --study-paper: var(--paper);
+  --flow-muted: var(--muted);
+  --flow-line: var(--line);
+  --flow-ink: var(--ink);
+  --flow-paper: var(--paper);
+  --flow-purple: #cec4ff;
+  --flow-purple-tint: #332f53;
+  --flow-green: #94e1be;
+  --flow-green-tint: #153b36;
+  --lesson-border: var(--line);
+  --night-accent: color-mix(in srgb, var(--workspace-accent, #8b92ce) 36%, white);
+  --night-tint: color-mix(in srgb, var(--workspace-accent, #73569e) 24%, var(--paper));
+}
+
+html.dark :is(.study-shell, .studio-public-site, .studio-landing, .signup-page, .public-page, .capsule-layout) {
+  background: var(--canvas);
+  color: var(--ink);
+}
+html.dark .study-shell .workspace-main,
+html.dark .capsule, html.dark .studio-public-site .studio-hero {
+  background: radial-gradient(ellipse at 90% 0, #20304b, transparent 55%), var(--canvas);
+  color: var(--ink);
+}
+html.dark .study-backdrop { color: #a5c2dc; opacity: .22; background: none; }
+html.dark :is(.study-shell .sidebar, .study-shell .topbar, .study-shell .study-brand,
+  .mobile-menu nav, .studio-public-site .public-header, .public-footer, .capsule-top) {
+  background: var(--sidebar);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html.dark .study-shell :is(.grade-tag, .search-trigger, .study-profile-link, .mobile-progress, .mobile-menu summary, .side-progress, kbd),
+html.dark :is(.search-field, .icon-button, .studio-public-cabinet) {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--line);
+}
+html.dark .study-shell :is(.side-label, .side-nav a, .breadcrumbs, .breadcrumbs a, .side-progress-title, .mobile-menu a, .workspace-current-page .iconify),
+html.dark .studio-public-site :is(.public-header nav a, .studio-public-text-link) { color: var(--muted); }
+html.dark .study-shell :is(.side-nav, .mobile-menu) a:is(:hover, .nav-active) {
+  background: var(--night-tint);
+  color: var(--ink);
+}
+html.dark .study-shell .side-nav a.nav-active:not(.studio-rail-diagnostic)::before { background: var(--night-accent); }
+html.dark .study-shell .side-nav a.nav-active:not(.studio-rail-diagnostic) .iconify { color: var(--night-accent); }
+html.dark .study-shell :is(.side-nav, .mobile-menu) .studio-rail-diagnostic {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+html.dark .study-shell .side-progress progress::-webkit-progress-bar { background: var(--line); }
+html.dark .study-shell .side-progress progress::-webkit-progress-value { background: var(--night-accent); }
+
+html.dark :is(.studio-card, .studio-flow-card, .signup-panel, .study-search, .studio-badge,
+  .studio-records, .studio-report-summary, .studio-metric-secondary, .studio-empty, .studio-controls,
+  .atlas-subject-link, .atlas-subject, .atlas-overall, .atlas-empty, .studio-checkout-subject,
+  .studio-public-site .subject-card, .studio-method-steps li, .studio-questions-list details,
+  .learning-program-chapter, .learning-program-chapter-header, .learning-program-continuation,
+  .capsule-frame, .capsule-sheet, .capsule-reference-dialog, .capsule-result, .practice-response,
+  .studio-quiz, .studio-preview, .studio-preview-body, .studio-assessment-review, .studio-result-explanation) {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 6px 24px #0001;
+}
+html.dark .workspace-main :is(.studio-feature-hero, .study-home-heading, .studio-test-card, .study-owned-card, .study-trainer-problem, .study-trainer-summary),
+html.dark .workspace-main .studio-flow-cabinet > .studio-flow-heading:has(.flow-sketch),
+html.dark .studio-public-site .studio-flow-public .studio-flow-heading {
+  background: linear-gradient(110deg, var(--paper) 30%, #273752);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html.dark .studio-feature-hero { --feature-tone: var(--raised); }
+html.dark :is(.study-home-art, .studio-checkout .studio-flow-heading::after) { opacity: .48; }
+html.dark :is(.studio-feature-copy h1, .study-page-heading h1, .atlas-heading h1, .atlas-subject-title h3,
+  .studio-hero-copy h1, .signup-heading h1, .studio-flow-heading h1, .studio-flow-card h2,
+  .study-owned-description h3, .studio-controls h2, .studio-card h2, .studio-card h3, .studio-empty h2,
+  .studio-record-name, .studio-section-head h2, .studio-profile-name, .studio-setting, .feature-field,
+  .studio-badge h3, .studio-quiz h2, .studio-quiz h3, .studio-questions-list summary,
+  .learning-program-header h1, .learning-program-body h2, .learning-program-body h3,
+  .capsule-sheet h1, .capsule-sheet h2, .walkthrough-question h2) { color: var(--ink); }
+html.dark :is(.studio-feature-copy p, .studio-meta, .studio-card p, .studio-card small, .studio-badge p,
+  .studio-hero-description, .studio-hero-meta, .signup-heading p, .signup-steps li, .studio-checkout-steps li,
+  .studio-flow-heading > p:not(.studio-flow-kicker), .studio-assessment-intro p, .studio-flow-card > p,
+  .study-owned-description p, .study-owned-progress, .study-home-overview dt, .atlas-heading p,
+  .atlas-subject-count, .atlas-subject-next, .atlas-overall-caption, .studio-trainer-problem p,
+  .study-trainer-checkpoints li, .studio-test-card p, .studio-questions-list p, .search-caption,
+  .learning-program-back, .learning-program-picker, .learning-program-chapter-title p, .capsule-reading,
+  .capsule-lead, .capsule-estimate, .capsule-progress li, .practice-instruction) { color: var(--muted); }
+html.dark :is(.studio-text-link, .studio-save-note, .studio-test-card-footer, .study-owned-arrow,
+  .study-home-overview dd, .atlas-subject-title strong, .atlas-subject-arrow, .flow-sketch, .studio-test-mark,
+  .learning-program-progress-label, .learning-program-progress-label strong, .studio-flow-back,
+  .study-trainer-topic, .study-trainer-checkpoints .iconify, .studio-trainer-field, .studio-card a:hover) { color: var(--night-accent, #c8ceff); }
+html.dark :is(.studio-setting-exit, .studio-flow-kicker, .studio-hero-copy h1 span, .studio-hero-label) { color: var(--brand); }
+html.dark :is(.study-owned-card, .atlas-subject-link, .studio-test-card):hover { border-color: #9eb1d6; }
+html.dark :is(.signup-panel, .studio-controls, .studio-flow, .capsule, .study-search, .learning-program, .study-trainer)
+  :is(input:not([type=radio],[type=checkbox],[type=range]), select, textarea) {
+  background-color: #101a2a;
+  border-color: #455977;
+  color: var(--ink);
+}
+html.dark input::placeholder { color: #97aac3; }
+html.dark :is(.studio-setting, .studio-test-card-footer, .studio-record, .studio-quiz-actions, .atlas-subject-footer, .capsule-actions) { border-color: var(--line); }
+html.dark :is(.theme-switch, .week-days button, .goal-row button, .atlas-subject-figure, .studio-test-arrow,
+  .studio-options button, .studio-preview, .studio-badge .studio-heading-icon, .study-preview-label,
+  .studio-feature-actions .button, .studio-support .button-outline, .studio-flow-secondary, .studio-answer,
+  .studio-quiz-subject, .studio-quiz .studio-answer-control, .study-trainer-checkpoints li[aria-current],
+  .studio-checkout-check, .signup-label, .signup-steps li span, .study-home-diagnostic,
+  .learning-program-expand, .learning-program-jump, .learning-program-continuation button,
+  .subject-route-toolbar button, .search-item:hover) {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--line);
+}
+html.dark :is(.theme-switch button[aria-pressed=true], .week-days button[aria-pressed=true], .studio-options button[aria-pressed=true],
+  .studio-support .button-dark, .study-action:not(.study-action-light), .studio-flow-primary,
+  .studio-public-primary, .capsule-primary, .lesson-lab-button) {
+  color: #101c2c;
+  background: #a5e5d0;
+  border-color: #a5e5d0;
+}
+html.dark :is(.studio-answer:has(input:checked), .studio-checkout-subject[aria-pressed=true]) { background: #183c3b; color: #ccffec; border-color: #78c9b0; }
+html.dark :is(.studio-checkout-subject-text, .studio-checkout-subject-text strong, .studio-answer, .studio-answer label) { color: var(--ink); }
+html.dark :is(.studio-checkout-subject-text small, .studio-checkout-subject-text > span) { color: var(--muted); }
+html.dark :is(.studio-metric-primary, .studio-entry-subjects, .studio-checkout-summary, .atlas-resume, .study-next) { border: 1px solid #384c68; }
+html.dark :is(.studio-metric-primary, .studio-checkout-summary, .studio-entry-subjects) :is(p, h2, h3, small) { color: #edf3fc; }
+html.dark .studio-landing .public-subjects .subject-card { background: var(--paper); border-color: var(--line); }
+html.dark .studio-landing .public-subjects .subject-card :is(h3, p, .subject-card-footer) { color: var(--ink); }
+html.dark .atlas-subject-mark { color: #eee; }
+html.dark :focus-visible { outline-color: #9fcaff; }
+
+html.dark .capsule {
+  --subject: #a6dfce !important;
+  --capsule-accent: #a6dfce !important;
+  --capsule-tint: #213949 !important;
+}
+html.dark .capsule :is(.capsule-sheet, .capsule-model-pane, .lesson-zoom-dialog, .practice-prompt, .capsule-sheet[data-kind="opening"], dialog) {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--line);
+}
+html.dark .capsule :is(.capsule-model-pane, .practice-prompt) {
+  background: radial-gradient(circle, #a7bad222 1px, transparent 1px) center / 20px 20px, #111c2e;
+}
+html.dark .capsule :is(.lesson-model-play, .lesson-lab-readout, .capsule-secondary, .capsule-reference-open,
+  .lesson-model-options button, .capsule-reference-choice button, .capsule-observation, .capsule-teaching-point,
+  .capsule-situation, .capsule-rule, .capsule-example-prompt, .capsule-prediction button, .walkthrough-choices button,
+  .formula-option, .formula-prompt, .formula-input, .lesson-transfer-options button, .lesson-transfer-classes label,
+  .case-notes .recorded, .study-practice-option, .practice-letter, .lesson-model-terms, .pond-instruction,
+  .capsule-formula-reference > div, .capsule-opening-body .capsule-rule) {
+  color: var(--ink);
+  border-color: #3e536e;
+  background: var(--raised);
+  box-shadow: none;
+}
+html.dark .capsule :is(.capsule-sheet p, .capsule-teaching-point p, .lesson-lab-readout strong, .formula-option span,
+  .lesson-model-settings, .lesson-model-settings label, .formula-form legend, .formula-field, .case-notes, .case-notes p,
+  .capsule-formula-reference dd, .capsule-observation p, .study-practice-option, .lesson-transfer label) { color: var(--ink); }
+html.dark .capsule :is(.capsule-stage-label, .lesson-lab-readout > span, .capsule-progress li[aria-current], .capsule-progress li[data-done=true], .lesson-model-heading, .lesson-model-settings summary, .walkthrough-hint, .walkthrough-progress, .capsule-sheet .capsule-stage-label, .capsule-formula-reference dt) { color: var(--capsule-accent); }
+html.dark .capsule :is(.walkthrough-mark, .practice-steps span, .capsule-block-icon) { background: #384860; }
+html.dark .capsule :is(.walkthrough-mark.active, .practice-steps .current, .practice-steps .solved, .capsule-progress [aria-current] .capsule-block-icon, .case-notes .recorded span) { color: #101c2c; background: #98d9c4; }
+html.dark .capsule .case-notes .recorded .iconify { color: #101c2c; }
+html.dark .capsule :is(.lesson-model-options button, .capsule-prediction button, .walkthrough-choices button, .lesson-transfer-options button, .lesson-model-play):enabled:hover { background: #304862; }
+html.dark .capsule :is(.lesson-model-options button[aria-pressed=true], .capsule-prediction button[aria-pressed=true],
+  .formula-option:has(:checked), .study-practice-option:has(:checked), .lesson-transfer-options button[aria-pressed=true]) {
+  border-color: #96c5ff;
+  background: #244263;
+}
+html.dark .capsule :is(.walkthrough-feedback, .walkthrough-choices button[aria-pressed=true], .study-practice-feedback, .formula-hint, .lesson-lab-feedback) {
+  background: #472f23;
+  color: #ffdaaa;
+  border-color: #a97849;
+}
+html.dark .capsule :is(.walkthrough-feedback.success, .walkthrough-choices button[aria-pressed=true]:disabled,
+  .study-practice-feedback-correct, .study-practice-correct, .lesson-lab-feedback[data-correct=true], .formula-confirmation) {
+  color: #b9f6db;
+  background: #164337;
+  border-color: #52937f;
+}
+html.dark .capsule :is(.lesson-lab-button, .capsule-primary):enabled:hover,
+html.dark :is(.studio-public-primary, .studio-flow-primary, .studio-support .button-dark):enabled:hover { background: #c2f3e1; color: #101c2c; }
+html.dark .study-shell :is(.study-action-light, .atlas-subject-icon, .atlas-subject-arrow) { color: #17243d; }
+html.dark .study-shell :is(.atlas-subject-next strong, .atlas-overall-caption strong, .atlas-subjects h2, .study-home-diagnostic p, .study-home-diagnostic-action) { color: var(--ink); }
+html.dark .study-shell :is(.studio-avatar, .atlas-subject-next span) { color: #dedaff; }
+html.dark .study-shell :is(.atlas-overall, .atlas-subject-link, .atlas-subject) { box-shadow: none; }
+html.dark .study-shell .studio-feature-art::after { opacity: .18; }
+html.dark :is(.studio-entry-subjects li strong, .studio-entry-current, .studio-preview-top span) { color: #f3f6ff; }
+html.dark .studio-public-site .studio-preview-answers button { color: var(--ink); background: var(--raised); border-color: var(--line); }
+html.dark .studio-public-site .studio-preview-answers button[aria-pressed=true] { color: #142039; background: #97e6ce; }
+html.dark .capsule :is(.lesson-lab-sliders span, .lesson-model-settings label span, .capsule-model-pane label) { color: var(--ink); }
+html.dark .study-shell :is(.week-plan, .profile-theme) h2 { font-size: 21px; font-weight: 800; }
