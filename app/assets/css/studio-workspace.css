@@ -7,19 +7,28 @@
     linear-gradient(158deg, #fbf9f5, #fdfbf7 60%, #f8f6f1);
 }
 
-.workspace-main::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto auto;
-  width: min(52vw, 680px);
-  height: min(560px, 100%);
+.capsule { position: relative; isolation: isolate; }
+
+.workspace-main:has(.learning-program) {
   background:
-    radial-gradient(circle at 80% 27%, transparent 0 66px, color-mix(in srgb, var(--workspace-accent) 20%, transparent) 67px 68px, transparent 69px 104px, color-mix(in srgb, var(--workspace-accent) 13%, transparent) 105px 106px, transparent 107px),
-    linear-gradient(90deg, color-mix(in srgb, var(--workspace-accent) 10%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(color-mix(in srgb, var(--workspace-accent) 10%, transparent) 1px, transparent 1px) 0 0 / 28px 28px;
-  mask-image: radial-gradient(ellipse 85% 95% at 86% 10%, #000 2%, transparent 81%);
-  pointer-events: none;
-  content: '';
+    radial-gradient(ellipse 38% 65% at 0 100%, var(--workspace-tint), transparent),
+    radial-gradient(ellipse 46% 74% at 100% 0, var(--workspace-tint), transparent),
+    #fcfaf5;
+}
+
+.workspace-main :is(.studio-test-card, .study-owned-card) {
+  background: linear-gradient(125deg, #fffdfa 36%, var(--flow-tint, var(--tint)));
+  box-shadow: 0 4px 14px #29354808;
+}
+
+.workspace-main :is(.studio-test-card, .study-owned-card):is(:hover, :focus-visible) {
+  border-color: var(--flow-subject, var(--subject));
+  box-shadow: 0 8px 22px #29354812;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .studio-test-mark { transition: transform .24s ease; }
+  .studio-test-card:is(:hover, :focus-visible) .studio-test-mark { transform: rotate(7deg) scale(1.07); }
 }
 
 .workspace-current-page {
@@ -151,8 +160,6 @@
     var(--workspace-tint);
 }
 
-.workspace-main .studio-test-card { box-shadow: 0 10px 25px #2935480a; }
-.workspace-main .study-owned-card { background: radial-gradient(ellipse at 100% 0%, var(--tint), transparent 68%), #fffdfa; }
 
 @media (min-width: 1150px) {
   .workspace-main :is(.study-owned-grid, .studio-course-stats, .studio-test-grid):has(> :nth-child(5):last-child) {
@@ -164,7 +171,6 @@
 }
 
 @media (max-width: 690px) {
-  .workspace-main::before { width: min(70vw, 390px); height: 365px; opacity: .68; }
   .workspace-main .study-home-heading { min-height: 0; margin-bottom: 13px; border-radius: 19px; }
   .workspace-main .study-home-heading.study-home-empty { min-height: 216px; }
   .study-home-art { width: 56%; opacity: .26; }

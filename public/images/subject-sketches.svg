@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q6-43 78-22Q54 14 0 0Z" fill="#93caaa" fill-opacity=".56"/>
+      <path d="M0 0Q31-15 70-21M19-8l8-11m6 6 9-9M25-10l15 7m3-12 12 6" stroke-width="1.25"/>
+    </g>
+    <g id="strand">
+      <path d="M72 0C72 50 168 70 168 120S72 190 72 240" stroke-width="6"/>
+    </g>
+    <g id="node"><circle r="14" fill="#ffcd83"/><circle cx="-4" cy="-4" r="4" fill="white" stroke="none"/></g>
+    <path id="ring" d="M0-42 36-21V21L0 42-36 21V-21Z"/>
+  </defs>
+  <symbol id="cell" viewBox="0 0 240 240">
+    <path d="M14 121C-4 47 75 15 136 28S250 92 215 145 156 232 91 210 28 178 14 121Z" fill="#91d5bc" fill-opacity=".44" stroke-width="3"/>
+    <path d="M23 119C7 54 76 23 134 36S238 94 208 140 155 223 94 202 37 174 23 119Z" stroke-dasharray="3 5"/>
+    <circle cx="104" cy="113" r="45" fill="#fff" fill-opacity=".7"/>
+    <circle cx="104" cy="113" r="38" fill="#86c1a3" fill-opacity=".5"/>
+    <circle cx="115" cy="106" r="17" fill="#ffcb83"/>
+    <path d="M151 74q34 29 1 74m11-73q31 23-2 76m16-71q23 19-4 69M74 154q16 19 51 10m-50-3q17 20 51 10"/>
+    <path d="M67 74C38 91 17 64 59 54S90 61 67 74ZM44 69l8-7 5 7 6-10 3 6 9-6M156 184c-32 28-41 2-11-17s35-2 11 17Zm-21 1 8-12 3 10 7-14 3 6 5-10"/>
+    <g fill="currentColor"><circle cx="112" cy="50" r="4"/><circle cx="99" cy="57" r="3"/><circle cx="43" cy="110" r="5"/><circle cx="50" cy="145" r="4"/><circle cx="196" cy="124" r="6"/></g>
+  </symbol>
+  <symbol id="biology" viewBox="0 0 240 240">
+    <g transform="rotate(25 120 120) translate(12 12) scale(.9)">
+      <path d="M74 12h92" stroke-width="3" opacity=".65"/>
+    <path d="M81 24h78" stroke-width="3" opacity=".65"/>
+    <path d="M92 36h56" stroke-width="3" opacity=".65"/>
+    <path d="M105 48h30" stroke-width="3" opacity=".65"/>
+    <path d="M120 60h0" stroke-width="3" opacity=".65"/>
+    <path d="M135 72h-30" stroke-width="3" opacity=".65"/>
+    <path d="M148 84h-56" stroke-width="3" opacity=".65"/>
+    <path d="M159 96h-78" stroke-width="3" opacity=".65"/>
+    <path d="M166 108h-92" stroke-width="3" opacity=".65"/>
+    <path d="M168 120h-96" stroke-width="3" opacity=".65"/>
+    <path d="M166 132h-92" stroke-width="3" opacity=".65"/>
+    <path d="M159 144h-78" stroke-width="3" opacity=".65"/>
+    <path d="M148 156h-56" stroke-width="3" opacity=".65"/>
+    <path d="M135 168h-30" stroke-width="3" opacity=".65"/>
+    <path d="M120 180h0" stroke-width="3" opacity=".65"/>
+    <path d="M105 192h30" stroke-width="3" opacity=".65"/>
+    <path d="M92 204h56" stroke-width="3" opacity=".65"/>
+    <path d="M81 216h78" stroke-width="3" opacity=".65"/>
+    <path d="M74 228h92" stroke-width="3" opacity=".65"/>
+      <use href="#strand"/>
+      <use href="#strand" transform="translate(240 0) scale(-1 1)" stroke="#4fa999"/>
+      <circle cx="120" cy="60" r="6" fill="#ffcd83"/>
+      <circle cx="120" cy="180" r="6" fill="#ffcd83"/>
+    </g>
+  </symbol>
+  <symbol id="biology-alt" viewBox="0 0 240 240">
+    <path d="M28 240Q132 179 157 56" stroke-width="3"/>
+    <use href="#leaf" transform="translate(56 222) rotate(10) scale(1.02)"/>
+    <use href="#leaf" transform="translate(61 216) rotate(-100) scale(1.02 -1.02)"/>
+    <use href="#leaf" transform="translate(82 199) rotate(3) scale(0.92)"/>
+    <use href="#leaf" transform="translate(87 193) rotate(-105) scale(0.92 -0.92)"/>
+    <use href="#leaf" transform="translate(104 174) rotate(-4) scale(0.82)"/>
+    <use href="#leaf" transform="translate(109 168) rotate(-110) scale(0.82 -0.82)"/>
+    <use href="#leaf" transform="translate(123 146) rotate(-11) scale(0.72)"/>
+    <use href="#leaf" transform="translate(128 140) rotate(-115) scale(0.72 -0.72)"/>
+    <use href="#leaf" transform="translate(139 116) rotate(-18) scale(0.62)"/>
+    <use href="#leaf" transform="translate(144 110) rotate(-120) scale(0.62 -0.62)"/>
+    <use href="#leaf" transform="translate(151 82) rotate(-25) scale(0.51)"/>
+    <use href="#leaf" transform="translate(156 76) rotate(-125) scale(0.51 -0.51)"/>
+    <use href="#leaf" transform="translate(156 61) rotate(-45) scale(.8)"/>
+  </symbol>
+  <symbol id="physics" viewBox="-8 -8 256 256">
+    <circle cx="120" cy="120" r="93" stroke-dasharray="2 6"/>
+    <g transform="rotate(15 120 120)"><ellipse cx="120" cy="120" rx="114" ry="43"/><circle cx="234" cy="120" r="6" fill="#61bfc2"/></g>
+    <g transform="rotate(135 120 120)"><ellipse cx="120" cy="120" rx="114" ry="43"/><circle cx="234" cy="120" r="6" fill="#61bfc2"/></g>
+    <g transform="rotate(255 120 120)"><ellipse cx="120" cy="120" rx="114" ry="43"/><circle cx="234" cy="120" r="6" fill="#61bfc2"/></g>
+    <circle cx="120" cy="120" r="19" fill="#ffbe76"/>
+    <circle cx="115" cy="115" r="5" stroke="none" fill="white"/>
+  </symbol>
+  <symbol id="physics-alt" viewBox="0 0 240 240">
+    <path d="M30 141A150 150 0 0 0 212 140M120 22V216" stroke-dasharray="4 6"/>
+    <path d="M53 22H187M120 22L30 142M120 22L210 142M96 54Q120 72 144 54"/>
+    <use href="#node" x="30" y="142"/><use href="#node" x="210" y="142"/>
+    <path d="M210 158v63l-7-13m7 13 7-13M120 22V172" stroke-width="3"/>
+    <use href="#node" x="120" y="172"/>
+  </symbol>
+  <symbol id="chemistry" viewBox="0 0 240 240">
+    <g transform="rotate(13 120 120)">
+      <path d="M97 58V112L39 202Q30 222 52 222H188Q210 222 201 202L143 112V58Z" fill="#fff" fill-opacity=".6" stroke-width="3"/>
+      <path d="M85 147Q110 159 148 137L193 207Q196 213 187 213H53Q44 213 49 205Z" fill="#74cfcc"/>
+      <rect x="86" y="45" width="68" height="13" rx="6"/>
+      <path d="M108 69v44l-13 20M150 193h22m-23-16h13m-20-16h10"/>
+      <circle cx="96" cy="185" r="8" fill="white"/><circle cx="123" cy="164" r="5" fill="white"/>
+      <circle cx="126" cy="110" r="6"/><circle cx="118" cy="30" r="7"/><circle cx="144" cy="10" r="9" fill="#ffca79"/>
+    </g>
+  </symbol>
+  <symbol id="chemistry-alt" viewBox="0 0 240 240">
+    <g transform="translate(85 132)">
+      <use href="#ring" fill="#a4cee3" fill-opacity=".5"/><use href="#ring" x="72"/>
+      <circle r="29"/><path d="M45-16 72-32M99-15V15M46 16 72 32M-36 21l-33 19M0-42v-45M72-42l32-37M108 21l26 16M72 42v36"/>
+      <use href="#node" y="-93"/><use href="#node" x="72" y="85"/><use href="#node" x="104" y="-79"/>
+    </g>
+  </symbol>
+  <symbol id="algebra" viewBox="0 0 240 240">
+    <path d="M24 24v192M24 24h192
+    M48 24v192M24 48h192
+    M72 24v192M24 72h192
+    M96 24v192M24 96h192
+    M120 24v192M24 120h192
+    M144 24v192M24 144h192
+    M168 24v192M24 168h192
+    M192 24v192M24 192h192
+    M216 24v192M24 216h192" opacity=".22" stroke-width="1"/>
+    <path d="M12 144H230l-10-5m10 5-10 5M120 225V8l-5 10m5-10 5 10"/>
+    <path d="M27 25Q120 355 213 25" stroke-width="4"/>
+    <path d="M22 186 204 47" stroke-dasharray="6 7"/>
+    <circle cx="71" cy="144" r="6" fill="#ffbd77"/><circle cx="169" cy="144" r="6" fill="#ffbd77"/>
+  </symbol>
+  <symbol id="algebra-alt" viewBox="0 0 240 240">
+    <g transform="rotate(-12 120 120)" font-family="Georgia,serif" fill="currentColor" stroke="none" font-style="italic">
+      <text x="20" y="68" font-size="42">y = kx + b</text>
+      <text x="34" y="139" font-size="36">(a + b)²</text>
+      <text x="80" y="207" font-size="48">√x</text>
+      <path d="M114 168h32M26 82h164" stroke="currentColor"/>
+    </g>
+  </symbol>
+  <symbol id="geometry" viewBox="0 0 240 240">
+    <path d="M119 8V230M10 120H230M42 204 195 35" stroke-dasharray="4 5"/>
+    <circle cx="120" cy="120" r="99"/>
+    <path d="M35 170 120 21 205 170Z" fill="#99bcea" fill-opacity=".33" stroke-width="3"/>
+    <path d="M35 170 120 120 205 170M120 120V21M120 157H133V170M102 52Q120 65 138 52"/>
+    <circle cx="120" cy="21" r="6" fill="#ffbd77"/><circle cx="35" cy="170" r="6" fill="#ffbd77"/><circle cx="205" cy="170" r="6" fill="#ffbd77"/>
+  </symbol>
+  <symbol id="geometry-alt" viewBox="0 0 240 240">
+    <path d="M120 10 219 66V174L120 230 21 174V66Z" fill="#bca6e8" fill-opacity=".28"/>
+    <path d="M21 66 120 120 219 66M120 120V230M21 66 120 230 219 66Z"/>
+    <path d="M120 10V120L21 174H219L120 120M120 10 21 174M120 10 219 174" stroke-dasharray="4 6"/>
+  </symbol>
+  <symbol id="physics-detail" viewBox="0 0 240 240">
+    <circle cx="120" cy="120" r="42" fill="#f6bd74"/>
+    <ellipse cx="120" cy="120" rx="117" ry="22" transform="rotate(-24 120 120)"/>
+    <path d="M22 172Q141 75 214 72M22 172Q140 134 214 72"/>
+    <circle cx="192" cy="42" r="12"/>
+  </symbol>
+  <symbol id="algebra-detail" viewBox="0 0 240 240">
+    <path d="M16 120H224M120 30V210" stroke-dasharray="5 6"/>
+    <path d="M16 120C50-93 86 120 120 120S190 333 224 120" stroke-width="4"/>
+    <circle cx="120" cy="120" r="8" fill="#ffbd77"/>
+  </symbol>
+  <symbol id="geometry-detail" viewBox="0 0 240 240">
+    <path d="M19 22V218H215ZM49 95V188H142Z" fill="#fad190" fill-rule="evenodd"/>
+    <path d="M38 218v-13m19 13v-8m19 8v-13m19 13v-8m19 8v-13m19 13v-8m19 8v-13"/>
+  </symbol>
+  <symbol id="chemistry-detail" viewBox="0 0 240 240">
+    <g transform="rotate(28 120 120)">
+      <path d="M88 25H152M96 25V184a24 24 0 0 0 48 0V25"/>
+      <path d="M103 125l34-18v77a17 17 0 0 1-34 0Z" fill="#7ed3ce"/>
+      <circle cx="114" cy="96" r="7"/><circle cx="129" cy="70" r="4"/>
+    </g>
+  </symbol>
+</svg>

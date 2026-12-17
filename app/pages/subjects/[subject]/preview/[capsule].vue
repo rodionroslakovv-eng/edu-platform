@@ -25,6 +25,7 @@ useSeoMeta({ title: capsule.title, robots: 'noindex' })
     class="capsule"
     :style="{ '--capsule-accent': course.color, '--capsule-tint': course.tint, '--subject': course.color }"
   >
+    <StudyBackdrop :subject="course.slug" />
     <header class="capsule-top">
       <div class="capsule-top-inner">
         <AppLogo />

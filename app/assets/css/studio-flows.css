@@ -455,15 +455,12 @@
 
 .studio-test-mark {
   position: absolute;
-  right: 18px;
+  right: 12px;
   top: 8px;
-  max-width: 54%;
-  color: var(--flow-tint);
-  font-family: Georgia, serif;
-  font-size: clamp(27px, 5vw, 72px);
-  font-style: italic;
-  line-height: 1;
-  white-space: nowrap;
+  width: min(32%, 87px);
+  color: var(--flow-subject);
+  opacity: .4;
+  pointer-events: none;
 }
 
 .studio-test-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding-top: 11px; border-top: 1px solid var(--flow-line); color: var(--flow-subject); font-size: 14px; font-weight: 800; }

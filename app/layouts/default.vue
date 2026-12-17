@@ -242,6 +242,7 @@ onUnmounted(() => window.removeEventListener('keydown', shortcut))
       id="main-content"
       class="main-content workspace-main"
     >
+      <StudyBackdrop :subject="currentCourse?.slug ?? courses.find(course => course.slug === route.params.test)?.slug" />
       <slot />
     </main>
     <LessonSearch ref="search" />

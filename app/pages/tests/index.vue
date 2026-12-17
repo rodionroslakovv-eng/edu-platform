@@ -36,10 +36,10 @@ useSeoMeta({ title: 'Тесты' })
           :style="{ '--flow-subject': course.color, '--flow-tint': course.tint }"
           :to="'/tests/' + test.id"
         >
-          <span
+          <SubjectSketch
             class="studio-test-mark"
-            aria-hidden="true"
-          >{{ course.mark }}</span>
+            :name="course.slug"
+          />
           <span class="studio-flow-icon"><UIcon :name="test.icon" /></span>
           <h2>{{ test.title }}</h2>
           <p>Заданий: {{ test.questions.length }}</p>
