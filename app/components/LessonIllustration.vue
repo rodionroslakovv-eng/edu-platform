@@ -16,6 +16,27 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ observation: [text: string] }>()
 
+const zoomDialog = useTemplateRef<HTMLDialogElement>('zoom-dialog')
+const zoomButton = useTemplateRef<HTMLButtonElement>('zoom-button')
+const enlarged = ref(false)
+
+async function toggleSize() {
+  if (enlarged.value) {
+    zoomDialog.value?.close()
+    return
+  }
+  enlarged.value = true
+  await nextTick()
+  zoomDialog.value?.showModal()
+  zoomButton.value?.focus()
+}
+
+async function restoreSize() {
+  enlarged.value = false
+  await nextTick()
+  zoomButton.value?.focus({ preventScroll: true })
+}
+
 const host = useTemplateRef<HTMLElement>('canvas-host')
 const variant = defineModel<number>('variant', { default: 0 })
 const guided = computed(() => props.mode === 'intro')
@@ -221,178 +242,203 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <figure class="lesson-model">
-    <figcaption class="lesson-model-heading">
-      <span><UIcon name="i-lucide-scan-line" /> {{ workedView ? 'Угол из задачи' : guided ? panel.label : illustration.title }}</span>
-      <button
-        v-if="drawn && !workedView"
-        type="button"
-        class="lesson-model-play"
-        :aria-label="playLabel === 'Продолжить' ? 'Продолжить движение' : playLabel"
-        :data-finished="finished"
-        @click="togglePlayback"
-      >
-        <UIcon :name="motionEnabled ? 'i-lucide-pause' : finished ? 'i-lucide-rotate-ccw' : 'i-lucide-play'" />
-        <span>{{ playLabel }}</span>
-      </button>
-    </figcaption>
-    <div class="lesson-model-display">
-      <div
-        class="lesson-model-plot"
-        :data-subject="subject"
-      >
-        <div
-          ref="canvas-host"
-          class="lesson-model-canvas"
-          aria-hidden="true"
-        />
-        <div
-          v-if="drawn && isPond"
-          class="lesson-pond-labels"
-        >
-          <span class="lesson-pond-light">Свет {{ sceneAmount }}%</span>
-          <span
-            v-if="pondTask"
-            class="pond-temperature"
-          >Вода {{ temperature }} °C</span>
-          <span
-            v-if="!picked && !pondTask"
-            class="lesson-pond-plants"
-          >{{ panel.terms[0]?.value }}</span>
-          <span
-            v-if="pondTask"
-            class="lesson-pond-fish"
-          >{{ foodSpots === 1 ? 'Одна кормушка' : 'Две кормушки' }}</span>
-          <span
-            v-else
-            :class="picked ? 'lesson-pond-water' : 'lesson-pond-fish'"
-          >{{ panel.terms[1]?.value }}</span>
-        </div>
-        <div
-          v-if="!drawn"
-          class="lesson-model-preview"
-          aria-hidden="true"
-        >
-          <span
-            v-for="term in panel.terms"
-            :key="term.value"
-          >
-            <UIcon
-              v-if="term.icon"
-              :name="term.icon"
-            />
-            {{ term.value }}
-          </span>
-        </div>
-      </div>
-    </div>
-    <div
-      v-if="!parameter && !drawn"
-      class="lesson-model-terms"
+  <div class="lesson-model-host">
+    <dialog
+      ref="zoom-dialog"
+      class="lesson-zoom-dialog"
+      :aria-label="illustration.title"
+      @close="restoreSize"
+    />
+    <Teleport
+      :to="zoomDialog || 'body'"
+      :disabled="!enlarged"
     >
-      <template
-        v-for="(term, index) in panel.terms"
-        :key="index"
-      >
-        <span
-          v-if="index && panel.connector"
-          class="lesson-model-operator"
-        >{{ panel.connector }}</span>
-        <span><strong>{{ term.value }}</strong><small v-if="term.label">{{ term.label }}</small></span>
-      </template>
-    </div>
-    <div
-      v-if="readout && !isPond"
-      class="lesson-lab-readout"
-    >
-      <span>{{ readout.label }}</span>
-      <strong>{{ readout.value }}</strong>
-    </div>
-    <details
-      v-if="showControls"
-      class="lesson-model-settings"
-      :open="mode === 'explore' || (!!exampleStep && largeScreen)"
-    >
-      <summary>Управление моделью <UIcon name="i-lucide-chevron-down" /></summary>
-      <template v-if="pondTask">
-        <p class="pond-instruction">
-          <UIcon name="i-lucide-eye" />
-          {{ pondInstruction }}
-        </p>
-        <div
-          class="lesson-model-options"
-          role="group"
-          aria-label="Корм для рыб"
-        >
+      <figure class="lesson-model">
+        <figcaption class="lesson-model-heading">
+          <span><UIcon name="i-lucide-scan-line" /> {{ workedView ? 'Угол из задачи' : guided ? panel.label : illustration.title }}</span>
           <button
-            v-for="count in ([1, 2] as const)"
-            :key="count"
+            v-if="drawn && !workedView"
             type="button"
-            :aria-pressed="foodSpots === count"
-            @click="foodSpots = count"
+            class="lesson-model-play"
+            :aria-label="playLabel === 'Продолжить' ? 'Продолжить движение' : playLabel"
+            :data-finished="finished"
+            @click="togglePlayback"
           >
-            {{ count === 1 ? 'Одна кормушка' : 'Две кормушки' }}
+            <UIcon :name="motionEnabled ? 'i-lucide-pause' : finished ? 'i-lucide-rotate-ccw' : 'i-lucide-play'" />
+            <span>{{ playLabel }}</span>
           </button>
+          <button
+            v-if="drawn"
+            ref="zoom-button"
+            class="lesson-model-play lesson-zoom"
+            type="button"
+            :aria-label="enlarged ? 'Свернуть модель' : 'Развернуть модель'"
+            :title="enlarged ? 'Свернуть модель' : 'Развернуть модель'"
+            @click="toggleSize"
+          >
+            <UIcon :name="enlarged ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" />
+          </button>
+        </figcaption>
+        <div class="lesson-model-display">
+          <div
+            class="lesson-model-plot"
+            :data-subject="subject"
+          >
+            <div
+              ref="canvas-host"
+              class="lesson-model-canvas"
+              aria-hidden="true"
+            />
+            <div
+              v-if="drawn && isPond"
+              class="lesson-pond-labels"
+            >
+              <span class="lesson-pond-light">Свет {{ sceneAmount }}%</span>
+              <span
+                v-if="pondTask"
+                class="pond-temperature"
+              >Вода {{ temperature }} °C</span>
+              <span
+                v-if="!picked && !pondTask"
+                class="lesson-pond-plants"
+              >{{ panel.terms[0]?.value }}</span>
+              <span
+                v-if="pondTask"
+                class="lesson-pond-fish"
+              >{{ foodSpots === 1 ? 'Одна кормушка' : 'Две кормушки' }}</span>
+              <span
+                v-else
+                :class="picked ? 'lesson-pond-water' : 'lesson-pond-fish'"
+              >{{ panel.terms[1]?.value }}</span>
+            </div>
+            <div
+              v-if="!drawn"
+              class="lesson-model-preview"
+              aria-hidden="true"
+            >
+              <span
+                v-for="term in panel.terms"
+                :key="term.value"
+              >
+                <UIcon
+                  v-if="term.icon"
+                  :name="term.icon"
+                />
+                {{ term.value }}
+              </span>
+            </div>
+          </div>
         </div>
-      </template>
-      <div
-        v-else-if="showPresets"
-        class="lesson-model-options"
-        role="group"
-        :aria-label="illustration.title"
-      >
-        <button
-          v-for="(option, index) in illustration.variants"
-          :key="option.label"
-          type="button"
-          :aria-pressed="selected(index)"
-          :disabled="!ready"
-          @click="select(index)"
+        <div
+          v-if="!parameter && !drawn"
+          class="lesson-model-terms"
         >
-          {{ option.label }}
-        </button>
-      </div>
-      <div class="lesson-lab-sliders">
-        <label v-if="pondTask">
-          <span>Температура воды <strong>{{ temperature }} °C</strong></span>
-          <input
-            v-model.number="temperature"
-            type="range"
-            min="10"
-            max="30"
-            aria-label="Температура воды"
+          <template
+            v-for="(term, index) in panel.terms"
+            :key="index"
           >
-        </label>
-        <label v-if="parameter">
-          <span>{{ parameter.label }} <strong>{{ amount }}{{ parameter.unit }}</strong></span>
-          <input
-            type="range"
-            :min="parameter.min"
-            :max="parameter.max"
-            :value="amount"
-            :aria-label="parameter.label"
-            :disabled="!ready"
-            @input="adjust($event, 'amount')"
+            <span
+              v-if="index && panel.connector"
+              class="lesson-model-operator"
+            >{{ panel.connector }}</span>
+            <span><strong>{{ term.value }}</strong><small v-if="term.label">{{ term.label }}</small></span>
+          </template>
+        </div>
+        <div
+          v-if="readout && !isPond"
+          class="lesson-lab-readout"
+        >
+          <span>{{ readout.label }}</span>
+          <strong>{{ readout.value }}</strong>
+        </div>
+        <details
+          v-if="showControls"
+          class="lesson-model-settings"
+          :open="mode === 'explore' || (!!exampleStep && largeScreen)"
+        >
+          <summary>Управление моделью <UIcon name="i-lucide-chevron-down" /></summary>
+          <template v-if="pondTask">
+            <p class="pond-instruction">
+              <UIcon name="i-lucide-eye" />
+              {{ pondInstruction }}
+            </p>
+            <div
+              class="lesson-model-options"
+              role="group"
+              aria-label="Корм для рыб"
+            >
+              <button
+                v-for="count in ([1, 2] as const)"
+                :key="count"
+                type="button"
+                :aria-pressed="foodSpots === count"
+                @click="foodSpots = count"
+              >
+                {{ count === 1 ? 'Одна кормушка' : 'Две кормушки' }}
+              </button>
+            </div>
+          </template>
+          <div
+            v-else-if="showPresets"
+            class="lesson-model-options"
+            role="group"
+            :aria-label="illustration.title"
           >
-        </label>
-        <label v-if="subject !== 'geometry' && !isPond">
-          <span>{{ timelineLabels[lesson] ?? 'Ход модели' }} <strong>{{ timelinePosition }}%</strong></span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            :value="timelinePosition"
-            :aria-label="timelineLabels[lesson] ?? 'Ход модели'"
-            :disabled="!ready"
-            @input="adjust($event, 'position')"
-          >
-        </label>
-      </div>
-    </details>
-  </figure>
+            <button
+              v-for="(option, index) in illustration.variants"
+              :key="option.label"
+              type="button"
+              :aria-pressed="selected(index)"
+              :disabled="!ready"
+              @click="select(index)"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+          <div class="lesson-lab-sliders">
+            <label v-if="pondTask">
+              <span>Температура воды <strong>{{ temperature }} °C</strong></span>
+              <input
+                v-model.number="temperature"
+                type="range"
+                min="10"
+                max="30"
+                aria-label="Температура воды"
+              >
+            </label>
+            <label v-if="parameter">
+              <span>{{ parameter.label }} <strong>{{ amount }}{{ parameter.unit }}</strong></span>
+              <input
+                type="range"
+                :min="parameter.min"
+                :max="parameter.max"
+                :value="amount"
+                :aria-label="parameter.label"
+                :disabled="!ready"
+                @input="adjust($event, 'amount')"
+              >
+            </label>
+            <label v-if="subject !== 'geometry' && !isPond">
+              <span>{{ timelineLabels[lesson] ?? 'Ход модели' }} <strong>{{ timelinePosition }}%</strong></span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                :value="timelinePosition"
+                :aria-label="timelineLabels[lesson] ?? 'Ход модели'"
+                :disabled="!ready"
+                @input="adjust($event, 'position')"
+              >
+            </label>
+          </div>
+        </details>
+      </figure>
+    </Teleport>
+  </div>
 </template>
 
 <style scoped>
+.lesson-model-host { display: contents; }
 .pond-temperature { top: 8%; right: 32%; }
 .pond-instruction {
   display: flex;

@@ -666,7 +666,15 @@ test('the capsule keeps the running model to the left of one explanation at a ti
     }
   })
   const introduction = await readFrame()
-  expect(introduction.frame.width).toBeLessThanOrEqual(1280)
+  expect(introduction.frame.width).toBeLessThanOrEqual(1560)
+  const initialWidth = (await canvas.boundingBox())!.width
+  expect(initialWidth).toBeGreaterThan(800)
+  await page.getByRole('button', { name: 'Развернуть модель' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  expect((await canvas.boundingBox())!.width).toBeGreaterThan(initialWidth)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Развернуть модель' })).toBeFocused()
+  expect(await firstCanvas?.evaluate(element => element.isConnected)).toBe(true)
 
   function expectFrameArrangement(layout: typeof introduction) {
     for (const region of ['frame', 'progress'] as const) {
@@ -716,6 +724,9 @@ test('the capsule keeps the running model to the left of one explanation at a ti
   const headingBox = await heading.boundingBox()
   expect(canvasBox!.x + canvasBox!.width).toBeLessThan(headingBox!.x)
   expect(await firstCanvas?.evaluate(element => element.isConnected)).toBe(true)
+  // The one-shot animation may have ended while solving the formula.
+  const replay = frame.getByRole('button', { name: 'Воспроизвести', exact: true })
+  if (await replay.isVisible()) await replay.click()
   const afterStep = await image()
   await expect.poll(image).not.toBe(afterStep)
 })

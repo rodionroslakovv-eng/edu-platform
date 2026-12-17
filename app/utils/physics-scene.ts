@@ -273,10 +273,11 @@ function speedScene(pixi: Pixi, view: Container): Paint {
     .rect(-20, 90, 3, 53).rect(17, 90, 3, 53).fill(0x5a7883)
   shelter.x = 319
   const cyclist = makeCyclist(pixi)
+  cyclist.view.scale.set(1.4)
   const status = sign(pixi, 'Велосипедист едет', cream, navy, 22)
   const bars = new pixi.Graphics()
   const pauseLabel = caption(pixi, 'Место остановки', { size: 19, color: 0x794720 })
-  pauseLabel.position.set(319, 69)
+  pauseLabel.position.set(356, 29)
   const distanceTitle = caption(pixi, 'Путь', { align: 0 })
   const timeTitle = caption(pixi, 'Время', { align: 0 })
   const distanceValue = caption(pixi, '0 км', { color: teal, align: 1, size: 24 })
@@ -305,8 +306,9 @@ function speedScene(pixi: Pixi, view: Container): Paint {
       lastStatus = phase
     }
 
-    cyclist.view.position.set(68 + distance / 9 * 468, 138)
+    cyclist.view.position.set(58 + distance / 9 * 468, 133)
     for (const wheel of cyclist.wheels) wheel.rotation = distance * 4.8
+    status.view.x = stop > 0 ? 138 : 320
     shelter.visible = pauseLabel.visible = stop > 0
     const distanceText = `${numberFormat.format(distance)} км / 9 км`
     const timeText = `${numberFormat.format(elapsed)} / ${totalTime} мин`

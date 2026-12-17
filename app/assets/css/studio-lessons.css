@@ -138,7 +138,7 @@
   --study-ink: var(--studio-ink, #162644);
   --lesson-border: color-mix(in srgb, var(--capsule-accent) 22%, #e8e4dc);
   --tint: var(--capsule-tint);
-  --capsule-width: 1280px;
+  --capsule-width: 1560px;
   --capsule-gutter: clamp(12px, 3vw, 28px);
   display: flex;
   height: 100dvh;
@@ -211,7 +211,12 @@
 }
 
 .capsule-workspace-with-model {
-  grid-template: 'model sheet' minmax(0, 1fr) 'actions actions' auto / minmax(0, 1.03fr) minmax(0, 1fr);
+  grid-template: 'model sheet' minmax(0, 1fr) 'actions actions' auto / minmax(0, 1.46fr) minmax(min(39%, 430px), 1fr);
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .capsule-workspace-with-model {
+    grid-template-columns: minmax(0, 1.46fr) minmax(min(49.25%, 585px), 1fr);
+  }
 }
 .capsule-text-pane, .capsule-exercise { display: contents; }
 .capsule-model-pane {
@@ -221,7 +226,7 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: clamp(10px, 1.8dvh, 18px);
+  padding: clamp(8px, 1dvh, 12px);
   border: 1px solid var(--lesson-border);
   border-radius: 17px;
   background:
@@ -448,6 +453,25 @@
   margin: 0;
   border-color: var(--lesson-border);
   background: #fff;
+}
+.lesson-model-heading .lesson-zoom { width: 40px; justify-content: center; font-size: 18px; }
+.lesson-zoom-dialog {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: clamp(8px, 1.5vmin, 18px);
+  border: 0;
+  background: linear-gradient(160deg, #fff, var(--capsule-tint));
+  color: var(--study-ink);
+}
+.lesson-zoom-dialog[open] { display: flex; }
+.lesson-zoom-dialog .lesson-model { max-width: 1800px; margin-inline: auto; }
+.lesson-zoom-dialog .lesson-model-settings[open] { max-height: 34dvh; overflow: auto; }
+@media (max-width: 540px), (min-width: 761px) and (max-width: 1050px) {
+  .lesson-model-heading .lesson-model-play span:not(.iconify) { display: none; }
+  .lesson-model-heading .lesson-model-play { justify-content: center; width: 37px; padding: 0; }
 }
 .lesson-model-settings { grid-area: settings; padding-top: 3px; border-top: 1px solid var(--lesson-border); }
 .lesson-model-settings summary {
@@ -693,10 +717,10 @@
   .capsule-progress { margin-bottom: 8px; }
   .capsule-frame { gap: 6px; padding: 8px; }
   .capsule-workspace-with-model {
-    grid-template: 'sheet' minmax(0, 1fr) 'model' minmax(0, .7fr) 'actions' auto / minmax(0, 1fr);
+    grid-template: 'sheet' minmax(0, 1fr) 'model' minmax(0, .94fr) 'actions' auto / minmax(0, 1fr);
   }
   .capsule-workspace-with-model:has(.lesson-model-settings[open]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
-  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]):not(:has(.lesson-model-settings[open])) { grid-template-rows: minmax(0, 1fr) minmax(0, .5fr) auto; }
+  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]):not(:has(.lesson-model-settings[open])) { grid-template-rows: minmax(0, 1fr) minmax(0, .78fr) auto; }
   .capsule-main-formula .capsule-workspace-with-model { grid-template: 'sheet' minmax(0, 1fr) 'actions' auto / minmax(0, 1fr); }
   .capsule-main-formula .capsule-model-pane { display: none; }
   .capsule-sheet { padding: 10px 12px; border-radius: 12px; }
