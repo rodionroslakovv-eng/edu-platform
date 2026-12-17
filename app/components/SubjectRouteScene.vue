@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import type { SubjectSlug } from '#shared/learning'
 import type { RouteClip, RoutePoint, SubjectRouteLayout } from '~/utils/subject-route'
-import { routeCurves } from '~/utils/subject-route'
-import RouteTopicBackdrop from './RouteTopicBackdrop.vue'
 
 const props = defineProps<{
   layout: SubjectRouteLayout
   clip: RouteClip
   scale: number
   subject: SubjectSlug
-  topic: string
-  accent: string
+  highlighted?: string
   paths?: string[]
 }>()
-const emit = defineEmits<{ lesson: [event: MouseEvent] }>()
-const canvas = useTemplateRef<HTMLCanvasElement>('route-canvas')
 const compact = computed(() => props.paths !== undefined)
 const points = computed(() => {
   if (!props.paths) return props.layout.points
@@ -22,12 +17,11 @@ const points = computed(() => {
   return props.layout.points.filter(point => paths.has(point.path))
 })
 const hovered = ref<string>()
-const preview = computed(() => points.value.find(point => point.path === hovered.value)
+const preview = computed(() => points.value.find(point => point.path === (props.highlighted ?? hovered.value))
   ?? points.value.find(point => point.state === 'current') ?? points.value[0])
-const outline = computed(() => points.value.map(point => `${point.x},${point.y}`).join(' '))
-const overview = computed(() => !compact.value && props.scale < 0.68)
-const showsStart = computed(() => points.value[0]?.path === props.layout.points[0]?.path && points.value.length)
-const showsFinish = computed(() => points.value.at(-1)?.path === props.layout.points.at(-1)?.path && points.value.length)
+const outline = computed(() => props.layout.points.map(point => `${point.x},${point.y}`).join(' '))
+const sectionLine = computed(() => points.value.map(point => `${point.x},${point.y}`).join(' '))
+const overview = computed(() => compact.value || props.scale < 0.68)
 const worldStyle = computed(() => ({
   width: `${props.clip.width * props.scale}px`,
   height: `${props.clip.height * props.scale}px`
@@ -43,42 +37,6 @@ const surfaceStyle = computed(() => ({
 function position(point: RoutePoint) {
   return { left: `${point.x}px`, top: `${point.y}px` }
 }
-
-function draw() {
-  const context = canvas.value?.getContext('2d')
-  if (!context) return
-  const { points, start, finish, width, height } = props.layout
-  context.clearRect(0, 0, width, height)
-  const route = [start, ...points, finish]
-  const selected = props.paths ? new Set(props.paths) : null
-  context.lineCap = 'round'
-  context.lineJoin = 'round'
-  for (let index = 1; index < route.length; index++) {
-    if (selected && !selected.has(points[index - 2]?.path ?? '') && !selected.has(points[index - 1]?.path ?? '')) continue
-    const from = route[index - 1]!
-    const to = route[index]!
-    const state = points[index - 1]?.state
-    const reached = state === 'current' || state === 'done'
-    context.beginPath()
-    context.moveTo(from.x, from.y)
-    for (const { firstHandle, secondHandle, to: destination } of routeCurves(from, to)) {
-      context.bezierCurveTo(firstHandle.x, firstHandle.y, secondHandle.x, secondHandle.y, destination.x, destination.y)
-    }
-    context.strokeStyle = '#fffdfa'
-    context.lineWidth = 13
-    context.stroke()
-    context.strokeStyle = reached ? props.accent : '#7a9182'
-    context.globalAlpha = 0.24
-    context.lineWidth = 9
-    context.stroke()
-    context.globalAlpha = 1
-    context.lineWidth = reached ? 4.5 : 3.5
-    context.stroke()
-  }
-}
-
-onMounted(draw)
-watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
 </script>
 
 <template>
@@ -88,80 +46,65 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
   >
     <div
       class="subject-route-surface"
-      :class="{ constellation: !compact, overview }"
+      :class="{ constellation: true, overview, compact, miniature: compact && scale < 0.13 }"
       :style="surfaceStyle"
     >
-      <div
-        v-if="compact"
-        class="subject-route-decoration-bounds"
-        :style="{ left: `${clip.x}px`, top: `${clip.y}px`, width: `${clip.width}px`, height: `${clip.height}px` }"
+      <svg
+        class="constellation-lines"
+        :viewBox="`0 0 ${layout.width} ${layout.height}`"
         aria-hidden="true"
       >
-        <RouteTopicBackdrop
-          class="subject-route-decor"
-          :subject="subject"
-          :topic="topic"
+        <polygon
+          :points="outline"
+          fill="#6ed9ff"
+          fill-opacity=".045"
+          stroke="#90c8ff"
+          stroke-opacity=".48"
+          stroke-dasharray="15 25"
+          stroke-width="8"
         />
+        <polyline
+          :points="sectionLine"
+          fill="none"
+          stroke="#a6e4ff"
+          :stroke-width="compact ? 15 : 9"
+          stroke-linejoin="round"
+        />
+        <template v-if="compact">
+          <circle
+            v-for="point in layout.points"
+            :key="point.path"
+            :cx="point.x"
+            :cy="point.y"
+            r="28"
+            fill="#6f94c2"
+          />
+        </template>
+      </svg>
+      <div
+        v-if="overview && preview"
+        class="constellation-center"
+        :class="{ 'two-loops': subject === 'algebra' }"
+        aria-hidden="true"
+      >
+        <UIcon :name="compact && scale < 0.13 ? 'i-lucide-maximize-2' : 'i-lucide-sparkles'" />
+        <small>Капсула {{ preview.number }}</small>
+        <strong>{{ preview.title }}</strong>
+        <span v-if="preview.state === 'placeholder'">В разработке</span>
       </div>
-      <template v-else>
-        <svg
-          class="constellation-lines"
-          :viewBox="`0 0 ${layout.width} ${layout.height}`"
-          aria-hidden="true"
-        >
-          <polygon
-            :points="outline"
-            fill="#6ed9ff"
-            fill-opacity=".045"
-            stroke="#90c8ff"
-            stroke-opacity=".48"
-            stroke-dasharray="15 25"
-            stroke-width="8"
-          />
-          <polyline
-            :points="outline"
-            fill="none"
-            stroke="#a6e4ff"
-            stroke-width="9"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <div
-          v-if="overview && preview"
-          class="constellation-center"
-          :class="{ 'two-loops': subject === 'algebra' }"
-          aria-hidden="true"
-        >
-          <UIcon name="i-lucide-sparkles" />
-          <small>Капсула {{ preview.number }}</small>
-          <strong>{{ preview.title }}</strong>
-          <span v-if="preview.state === 'placeholder'">В разработке</span>
-        </div>
-      </template>
-      <canvas
-        v-if="compact"
-        ref="route-canvas"
-        :width="layout.width"
-        :height="layout.height"
-        aria-hidden="true"
-      />
-      <span
-        v-if="compact && showsStart"
-        class="subject-route-endpoint"
-        :style="position(layout.start)"
-        aria-hidden="true"
-      ><UIcon name="i-lucide-map-pin" /> Начало</span>
       <ol
         class="subject-route-track"
         :start="points[0]?.number"
-        aria-label="Темы по порядку"
+        :aria-label="compact ? 'Капсулы на карте' : 'Темы по порядку'"
       >
         <li
           v-for="point in points"
           :key="point.path"
         >
           <NuxtLink
-            :id="compact && point.state === 'current' ? 'current-route-step' : undefined"
+            :tabindex="compact ? -1 : undefined"
+            :aria-label="compact ? `Капсула ${point.number}` : undefined"
+            :data-highlight="highlighted === point.path"
             :to="point.path"
             :style="position(point)"
             :data-x="point.x"
@@ -175,7 +118,6 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
             @mouseleave="hovered = undefined"
             @focus="hovered = point.path"
             @blur="hovered = undefined"
-            @click="emit('lesson', $event)"
           >
             <span
               class="subject-route-node-pin"
@@ -216,12 +158,6 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
           </NuxtLink>
         </li>
       </ol>
-      <span
-        v-if="compact && showsFinish"
-        class="subject-route-endpoint"
-        :style="position(layout.finish)"
-        aria-hidden="true"
-      ><UIcon name="i-lucide-flag" /> Финиш</span>
     </div>
   </div>
 </template>
@@ -236,9 +172,6 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
   background: radial-gradient(ellipse at 55% 45%, color-mix(in srgb, var(--map-tint) 66%, transparent), transparent 69%);
 }
 
-.subject-route-decoration-bounds { position: absolute; pointer-events: none; }
-.subject-route-decor { --path-accent: var(--map-accent); --path-tint: var(--map-tint); opacity: .65; pointer-events: none; }
-.subject-route-surface canvas { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
 .subject-route-track { list-style: none; }
 
 .subject-route-node {
@@ -299,24 +232,6 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
 .subject-route-node[data-state="current"] .subject-route-node-pin { border-color: var(--map-accent); background: var(--map-accent); color: #fff; box-shadow: 0 0 0 4px #fffdfa, 0 0 0 7px var(--map-tint); }
 .subject-route-node[data-state="current"] .subject-route-node-label, .subject-route-node:hover .subject-route-node-label { border-color: var(--map-accent); }
 
-.subject-route-endpoint {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 25px;
-  padding: 2px 7px;
-  transform: translate(-50%, -50%);
-  border: 1px solid #c5d1c6;
-  border-radius: 15px;
-  background: #fffdfa;
-  color: #425749;
-  font-size: 11px;
-  font-weight: 850;
-  white-space: nowrap;
-}
-
 .constellation { background: none; }
 .constellation-lines {
   position: absolute;
@@ -362,7 +277,7 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
 .constellation [data-section="true"] .subject-route-node-pin { border-radius: 28%; border-color: #f6d290; }
 .constellation [data-state="done"] .subject-route-node-pin { background: #94efcc; color: #172f42; }
 .constellation [data-state="review"] .subject-route-node-pin { background: #ffd49b; color: #132846; }
-.constellation :is([data-state="current"], .subject-route-node:hover, .subject-route-node:focus-visible) .subject-route-node-pin {
+.constellation :is([data-state="current"], [data-highlight="true"], .subject-route-node:hover, .subject-route-node:focus-visible) .subject-route-node-pin {
   color: #122442;
   background: #ffdf95;
   border-color: #fff7de;
@@ -377,4 +292,12 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
   clip-path: inset(50%);
   overflow: hidden;
 }
+.compact .subject-route-node-pin { border-color: #bce7ff; }
+.compact .subject-route-node { cursor: pointer; }
+.compact .constellation-center strong { font-size: 99px; }
+.compact .constellation-center.two-loops strong { font-size: 69px; }
+.miniature .constellation-center > :not(.iconify) { display: none; }
+.miniature .constellation-center .iconify { font-size: 235px; }
+.miniature .subject-route-node { pointer-events: none; }
+.miniature .subject-route-node-pin { font-size: 0; }
 </style>

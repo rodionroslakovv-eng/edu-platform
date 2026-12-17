@@ -276,11 +276,11 @@ useSeoMeta({ title: course.title, description: course.description })
               <p v-if="activeSection.lessonCount">
                 {{ activeSection.done }} из {{ activeSection.lessonCount }} пройдено в разделе
                 <template v-if="activeSection.lessonCount < activeSection.entries.length">
-                  · Демо {{ activeSection.entries.length - activeSection.lessonCount }}
+                  · В разработке {{ activeSection.entries.length - activeSection.lessonCount }}
                 </template>
               </p>
               <p v-else>
-                Демо-капсулы · {{ activeSection.entries.length }}
+                В разработке · {{ activeSection.entries.length }}
               </p>
             </div>
           </div>
@@ -322,9 +322,7 @@ useSeoMeta({ title: course.title, description: course.description })
 
         <SubjectRouteMap
           ref="route-map"
-          :title="course.title"
           :subject="course.slug"
-          :topic="activeSection.topic"
           :accent="course.color"
           :tint="course.tint"
           :entries="mapEntries"

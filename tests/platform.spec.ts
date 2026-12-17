@@ -421,6 +421,9 @@ test('a long subject opens at the saved position and pages through one section a
   const subjectTitle = page.getByRole('heading', { level: 1, name: course.title })
   const compactTitle = (await subjectTitle.boundingBox())!
   const compactMap = (await page.locator('.learning-route-map').boundingBox())!
+  const compactOutline = await page.locator('.constellation-lines polygon').getAttribute('points')
+  expect(compactOutline?.split(' ')).toHaveLength(54)
+  await expect(page.locator('.constellation-lines polyline')).toHaveAttribute('points', /^(\S+ ){7}\S+$/)
   const compactPoints = await visible.locator('a.subject-route-node').evaluateAll(links => links.map(link => ({
     path: link.getAttribute('href'),
     x: link.getAttribute('data-x'),
@@ -479,6 +482,7 @@ test('a long subject opens at the saved position and pages through one section a
   expect((await subjectTitle.boundingBox())!.y).toBeLessThan(compactTitle.y)
   const mapCapsules = map.locator('a[href^="/subjects/physics/cap-"]')
   await expect(mapCapsules).toHaveCount(54)
+  await expect(map.locator('.constellation-lines polygon')).toHaveAttribute('points', compactOutline!)
   await expect(mapCapsules.first()).toHaveAttribute('href', '/subjects/physics/cap-1')
   await expect(mapCapsules.last()).toHaveAttribute('href', '/subjects/physics/cap-54')
   await expect(map.locator('a[aria-current="step"]')).toHaveAttribute('href', '/subjects/physics/cap-22')

@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import type { SubjectSlug } from '#shared/learning'
 import type { RouteClip, RoutePoint, SubjectRouteLesson } from '~/utils/subject-route'
-import { createSubjectRouteLayout, routeArea } from '~/utils/subject-route'
 import { createConstellation } from '~/utils/subject-constellation'
 import SubjectRouteScene from './SubjectRouteScene.vue'
 
 const props = defineProps<{
-  title: string
   subject: SubjectSlug
-  topic: string
   accent: string
   tint: string
   entries: SubjectRouteLesson[]
@@ -29,35 +26,26 @@ const wheelActive = ref(false)
 const helpId = useId()
 let resizeObserver: ResizeObserver | undefined
 let opener: HTMLElement | null = null
-let compactCamera: RoutePoint | undefined
+const highlighted = ref<string>()
+const directory = useTemplateRef<HTMLElement>('directory')
 let worldMotion: Animation | undefined
 let pointerMoved = false
 let dragOrigin: { id: number, x: number, y: number, left: number, top: number } | null = null
 
 const mapTheme = computed(() => ({ '--map-accent': props.accent, '--map-tint': props.tint }))
-const layout = computed(() => createSubjectRouteLayout(props.title, props.entries))
 const constellation = computed(() => createConstellation(props.subject, props.entries))
 const compactPoints = computed(() => {
   const paths = new Set(props.visiblePaths)
-  return layout.value.points.filter(point => paths.has(point.path))
+  return constellation.value.points.filter(point => paths.has(point.path))
 })
-const compactClip = computed(() => {
-  const { width, height, points, start, finish } = layout.value
-  const visible: RoutePoint[] = [...compactPoints.value]
-  if (compactPoints.value[0]?.path === points[0]?.path) visible.push(start)
-  if (compactPoints.value.at(-1)?.path === points.at(-1)?.path) visible.push(finish)
-  return routeArea(visible, width, height)
-})
-const worldClip = computed<RouteClip>(() => ({ x: 0, y: 0, width: constellation.value.width, height: constellation.value.height }))
-const compactScale = computed(() => Math.max(
-  compactWidth.value < 600 ? 0.83 : 0.75,
-  Math.min(1.1, (compactWidth.value || 830) / compactClip.value.width)
+const clip = computed<RouteClip>(() => ({ x: 0, y: 0, width: constellation.value.width, height: constellation.value.height }))
+const compactScale = computed(() => Math.min(
+  (compactWidth.value || 400) / clip.value.width,
+  (compactHeight.value || 350) / clip.value.height
 ))
-const clip = computed(() => expanded.value ? worldClip.value : compactClip.value)
 const scale = computed(() => expanded.value ? zoom.value : compactScale.value)
-const current = computed(() => layout.value.points.find(point => point.state === 'current') ?? layout.value.points[0] ?? layout.value.start)
+const current = computed(() => constellation.value.points.find(point => point.state === 'current') ?? constellation.value.points[0] ?? constellation.value.start)
 const currentLesson = computed(() => props.entries.find(entry => entry.state === 'current'))
-const compactFocus = computed(() => compactPoints.value.find(point => point.state === 'current') ?? compactPoints.value[0] ?? current.value)
 
 function worldAt(area: HTMLElement, offset: RoutePoint, areaClip: RouteClip, magnification: number): RoutePoint {
   const freeX = Math.max(0, area.clientWidth - areaClip.width * magnification) / 2
@@ -87,7 +75,13 @@ function viewportCenter(area: HTMLElement): RoutePoint {
 }
 
 function alignCurrent(focus = false) {
-  if (expanded.value && zoom.value < 0.7) {
+  if (!expanded.value) {
+    const link = directory.value?.querySelector<HTMLElement>('[aria-current="step"]')
+    if (focus) link?.focus({ preventScroll: true })
+    if (directory.value) directory.value.scrollTop = link ? link.offsetTop - 6 : 0
+    return
+  }
+  if (zoom.value < 0.7) {
     zoom.value = 0.85
     void nextTick(() => alignCurrent(focus))
     return
@@ -95,7 +89,7 @@ function alignCurrent(focus = false) {
   const area = viewport.value
   const link = area?.querySelector<HTMLElement>('[aria-current="step"]')
   if (!area || !link) {
-    alignCamera(expanded.value ? current.value : compactFocus.value)
+    alignCamera(current.value)
     return
   }
   const bounds = area.getBoundingClientRect()
@@ -128,7 +122,8 @@ function open(trigger?: HTMLElement, activateWheel = false) {
   const area = viewport.value
   if (!area || expanded.value) return
   opener = trigger ?? area
-  compactCamera = viewportCenter(area)
+  const origin = area.getBoundingClientRect()
+  highlighted.value = undefined
   zoom.value = compactScale.value
   worldMotion?.cancel()
   expanded.value = true
@@ -138,8 +133,11 @@ function open(trigger?: HTMLElement, activateWheel = false) {
     if (!expanded.value) return
     fitRoute()
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const bounds = area.getBoundingClientRect()
+      const dx = origin.left + origin.width / 2 - bounds.left - bounds.width / 2
+      const dy = origin.top + origin.height / 2 - bounds.top - bounds.height / 2
       worldMotion = area.querySelector('.subject-route-world')?.animate(
-        [{ transform: 'scale(.88)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+        [{ transform: `translate(${dx}px, ${dy}px) scale(${compactScale.value / zoom.value})` }, { transform: 'none' }],
         { duration: 380, easing: 'ease-out' }
       )
     }
@@ -155,10 +153,9 @@ function close() {
   emit('expanded', false)
   void nextTick(() => {
     if (expanded.value) return
-    alignCamera(compactCamera ?? compactFocus.value)
+    alignCurrent()
     if (opener?.isConnected) opener.focus({ preventScroll: true })
     opener = null
-    compactCamera = undefined
   })
 }
 
@@ -192,7 +189,7 @@ function zoomWheel(event: WheelEvent) {
 function startDrag(event: PointerEvent) {
   const area = viewport.value
   pointerMoved = false
-  if (!area || event.pointerType !== 'mouse' || event.button !== 0
+  if (!expanded.value || !area || event.pointerType !== 'mouse' || event.button !== 0
     || (event.target instanceof Element && event.target.closest('a,button'))) return
   event.preventDefault()
   area.focus({ preventScroll: true })
@@ -254,6 +251,7 @@ onMounted(() => {
     compactHeight.value = area.clientHeight
   })
   resizeObserver.observe(area)
+  alignCurrent()
   document.addEventListener('pointerdown', releaseWheelOutside, true)
 })
 onBeforeUnmount(() => {
@@ -261,11 +259,10 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', releaseWheelOutside, true)
   worldMotion?.cancel()
 })
-watch([compactClip, compactWidth, compactHeight], () => {
-  if (!expanded.value && !compactCamera) alignCurrent()
-}, { flush: 'post' })
 watch(() => props.visiblePaths, () => {
+  highlighted.value = undefined
   if (expanded.value) fitRoute()
+  else alignCurrent()
 }, { flush: 'post' })
 defineExpose({ open, close, alignCurrent })
 </script>
@@ -351,16 +348,54 @@ defineExpose({ open, close, alignCurrent })
       @wheel="zoomWheel"
     >
       <SubjectRouteScene
-        :layout="expanded ? constellation : layout"
+        :layout="constellation"
         :clip="clip"
         :scale="scale"
         :subject="subject"
-        :topic="topic"
-        :accent="accent"
+        :highlighted="highlighted"
         :paths="expanded ? undefined : visiblePaths"
       />
     </div>
 
+    <ol
+      v-if="!expanded"
+      ref="directory"
+      class="route-directory"
+      :start="compactPoints[0]?.number"
+      aria-label="Темы по порядку"
+    >
+      <li
+        v-for="point in compactPoints"
+        :key="point.path"
+      >
+        <NuxtLink
+          class="subject-route-node"
+          :to="point.path"
+          :data-x="point.x"
+          :data-y="point.y"
+          :data-state="point.state"
+          :aria-current="point.state === 'current' ? 'step' : undefined"
+          @mouseenter="highlighted = point.path"
+          @mouseleave="highlighted = undefined"
+          @focus="highlighted = point.path"
+          @blur="highlighted = undefined"
+        >
+          <span class="directory-number">{{ String(point.number).padStart(2, '0') }}</span>
+          <strong>{{ point.title }}</strong>
+          <span v-if="point.state === 'current'">Открыть урок</span>
+          <span
+            v-else-if="point.state === 'done'"
+            class="directory-done"
+          ><UIcon name="i-lucide-circle-check" /> Пройдено</span>
+          <span v-else-if="point.state === 'review'">Повторить</span>
+          <UIcon
+            v-else
+            :name="point.state === 'placeholder' ? 'i-lucide-clock' : 'i-lucide-arrow-right'"
+            :aria-label="point.state === 'placeholder' ? 'В разработке' : undefined"
+          />
+        </NuxtLink>
+      </li>
+    </ol>
     <NuxtLink
       v-if="expanded && narrowMap && currentLesson && zoom < 0.19"
       :to="currentLesson.path"
@@ -435,13 +470,12 @@ defineExpose({ open, close, alignCurrent })
   overflow: auto;
   overscroll-behavior: contain;
   contain: size;
-  background: radial-gradient(circle, #57745b38 1px, transparent 1.2px) 4px 4px / 22px 22px #f2f4ed;
-  cursor: grab;
+  cursor: zoom-in;
   scrollbar-width: thin;
   touch-action: pan-x pan-y pinch-zoom;
 }
 
-.subject-route-map-expanded .subject-route-viewport {
+.subject-route-viewport {
   background:
     radial-gradient(ellipse at 32% 20%, #3053865c, transparent 55%),
     radial-gradient(ellipse at 80% 85%, #49477a55, transparent 58%),
@@ -455,6 +489,66 @@ defineExpose({ open, close, alignCurrent })
   background: #192b49dc;
   border-color: #ffffff21;
   color: #ccd9ed;
+}
+.subject-route-map-expanded .subject-route-viewport { cursor: grab; }
+.subject-route-map-frame:not(.subject-route-map-expanded) {
+  display: grid;
+  contain: size;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.22fr) minmax(330px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: #101d36;
+}
+.route-directory {
+  position: relative;
+  container-type: size;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  padding: 10px;
+  color: #eff6ff;
+  background: #182943;
+  scrollbar-width: thin;
+  scrollbar-color: #425777 #172740;
+}
+.route-directory .subject-route-node {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: clamp(40px, 12.5cqh, 68px);
+  padding: 5px 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.route-directory strong { flex: 1; font-weight: 730; }
+.route-directory .directory-done { display: inline-flex; gap: 4px; align-items: center; color: #94efcc; font-size: 12px; font-weight: 750; }
+.directory-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #6281a7;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 850;
+}
+.route-directory [data-state="placeholder"] { color: #b5c6de; }
+.route-directory [aria-current] { background: #304669; }
+.route-directory [aria-current] .directory-number { background: #ffdf95; color: #142846; border-color: #ffdf95; }
+.route-directory [aria-current] span:last-child { color: #ffdf95; font-size: 12px; font-weight: 800; }
+.route-directory a:hover, .route-directory a:focus-visible { background: #344f76; }
+.route-directory .iconify { flex: none; }
+@media (max-width: 850px) {
+  .subject-route-map-frame:not(.subject-route-map-expanded) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.25fr) minmax(96px, 1fr);
+  }
+  .subject-route-map-frame:not(.subject-route-map-expanded) .subject-route-viewport { min-height: 0; }
+  .route-directory { padding: 5px; }
+  .route-directory .subject-route-node { gap: 7px; padding: 6px; font-size: 13px; }
+  .route-directory [aria-current] span:last-child { font-size: 11px; }
 }
 .subject-route-viewport:focus-visible { outline: 2px solid var(--map-accent); outline-offset: -2px; }
 .subject-route-dragging { cursor: grabbing; user-select: none; }
