@@ -177,6 +177,8 @@ test('lesson practice and subject test persist within an open subscription', asy
   await page.getByRole('button', { name: 'Дальше в объяснении' }).click()
   await expect(page.getByRole('heading', { name: 'Смотрим с тротуара', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'К прогнозу' }).click()
+  await expect(page.getByRole('button', { name: 'К модели' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Относительно водителя', exact: true }).click()
   await page.getByRole('button', { name: 'К модели' }).click()
   await expect(page.getByRole('heading', { name: 'Объект отсчёта', level: 1 })).toBeVisible()
   await page.reload()
@@ -660,6 +662,7 @@ test('the capsule keeps the running model to the left of one explanation at a ti
 
   expectFrameArrangement(introduction)
   await page.getByRole('button', { name: 'К прогнозу' }).click()
+  await page.getByRole('button', { name: 'Относительно водителя', exact: true }).click()
   await page.getByRole('button', { name: 'К модели' }).click()
   const timeline = page.getByRole('slider', { name: 'Момент поездки' })
   await expect(timeline).toHaveValue('100', { timeout: 7000 })
@@ -781,6 +784,12 @@ test('every capsule stage keeps its actions inside the viewport on desktop and m
           window.location.hash = id
         }, stage)
         await expect(page.locator('.capsule-track li').nth(index)).toHaveAttribute('aria-current', 'step')
+        if (stage === 'forecast') {
+          const next = page.getByRole('button', { name: 'К модели' })
+          await expect(next).toBeDisabled()
+          await page.locator('.capsule-prediction button').first().click()
+          await expect(next).toBeEnabled()
+        }
         for (const viewport of [{ width: 1366, height: 680 }, { width: 390, height: 820 }]) {
           const { width, height } = viewport
           await page.setViewportSize(viewport)

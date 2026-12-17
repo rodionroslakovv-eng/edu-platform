@@ -49,7 +49,10 @@ const stages: Stage[] = [
 
 const index = ref(0)
 const revealed = ref(1)
-const prediction = computed(() => activity.value.capsules[path]?.prediction ?? null)
+const prediction = computed(() => {
+  const answer = activity.value.capsules[path]?.prediction
+  return answer !== undefined && experiment?.prediction.options[answer] !== undefined ? answer : null
+})
 const formulaSolved = computed(() => activity.value.capsules[path]?.formulaSolved === true)
 const modelVariant = ref(0)
 const observation = ref('')
@@ -84,7 +87,12 @@ const modelMode = computed(() => {
 })
 const compareReference = course.slug === 'physics' && lesson.slug === 'motion'
 const canUseCapsule = computed(() => mounted.value && ready.value)
-const canAdvance = computed(() => canUseCapsule.value && (stage.value.kind !== 'formula' || formulaSolved.value))
+const canAdvance = computed(() => {
+  if (!canUseCapsule.value) return false
+  if (stage.value.kind === 'forecast') return prediction.value !== null
+  if (stage.value.kind === 'formula') return formulaSolved.value
+  return true
+})
 const action = computed(() => {
   if (stages[index.value + 1]?.kind === 'opening') return 'Дальше в объяснении'
   if (stages[index.value + 1]?.kind === 'forecast') return 'К прогнозу'
