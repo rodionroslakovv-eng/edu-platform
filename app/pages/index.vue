@@ -19,6 +19,16 @@ const questions = [
   { title: 'Можно ли выбрать один предмет?', answer: 'Да. В подписку можно добавить от одного до пяти предметов. В кабинете появятся уроки и тесты по выбранным предметам.' },
   { title: 'Можно ли продолжить урок позже?', answer: 'Да. Открой урок в том же браузере. FEMO запоминает, на каком шаге ты остановился, и сохраняет ответы.' }
 ]
+
+function scrollToPreview(event: MouseEvent) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const preview = document.getElementById('try')
+  if (!preview) return
+  event.preventDefault()
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  preview.focus({ preventScroll: true })
+  preview.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
+}
 </script>
 
 <template>
@@ -53,6 +63,7 @@ const questions = [
         <a
           class="sample"
           href="#try"
+          @click="scrollToPreview"
         >Попробовать задачу</a>
         <small>{{ entryQuestions.length }} вопросов бесплатно и без регистрации</small>
       </div>
@@ -62,11 +73,12 @@ const questions = [
       <section
         id="try"
         class="playground"
+        aria-labelledby="playground-title"
+        tabindex="-1"
       >
-        <div>
-          <h2>Какой предмет попробуешь?</h2>
-          <p>Выбери задачу и проверь свой ответ. Если застрянешь, появится подсказка.</p>
-        </div>
+        <h2 id="playground-title">
+          Попробуй задачу
+        </h2>
         <DiagnosticPreview />
       </section>
 
@@ -137,7 +149,7 @@ const questions = [
 </template>
 
 <style scoped>
-.welcome, .playground {
+.welcome {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -193,7 +205,7 @@ const questions = [
 }
 .intro h1 { font-size: clamp(30px, 3.35vw, 48px); }
 .intro h1 span { display: block; color: #265fd9; }
-.intro p, .playground p { margin: 18px 0 28px; max-width: 38ch; text-wrap: balance; font-size: 18px; line-height: 1.5; color: var(--studio-muted); }
+.intro p { margin: 18px 0 28px; max-width: 38ch; text-wrap: balance; font-size: 18px; line-height: 1.5; color: var(--studio-muted); }
 .intro a {
   display: flex;
   justify-content: center;
@@ -211,8 +223,12 @@ const questions = [
 .intro a:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .intro a:active { box-shadow: none; transform: translateY(3px); }
 .intro small { color: var(--studio-muted); font-size: 13px; }
-.playground { grid-template-columns: .8fr 1.2fr; padding-block: clamp(44px, 7vw, 100px); }
-.playground :deep(.try-lesson) { border: 2px solid var(--studio-line); box-shadow: 0 6px var(--studio-line); }
+.playground {
+  color: var(--studio-ink);
+  padding-block: clamp(32px, 5vw, 68px);
+  scroll-margin-top: 70px;
+}
+.playground h2 { margin-bottom: clamp(14px, 2vw, 24px); }
 .studio-method { margin-top: 0; }
 .studio-method h2 { font-size: clamp(30px, 3.3vw, 46px); text-wrap: balance; }
 .studio-method-steps h3 { font-size: 17px; }
@@ -220,12 +236,12 @@ const questions = [
 :global(html.dark .intro .grade) { color: #ffb37f; }
 :global(html.dark .intro h1 span) { color: #83baff; }
 @media (max-width: 760px) {
-  .welcome, .playground { grid-template-columns: 1fr; gap: 12px; text-align: center; }
+  .welcome { grid-template-columns: 1fr; gap: 12px; text-align: center; }
   .welcome { padding-block: 16px 28px; }
   .mascot { width: min(88%, 36svh, 340px); margin: auto; }
   .intro .grade { margin-bottom: 7px; font-size: 13px; }
   .intro h1, .playground h2 { font-size: clamp(25px, 7.6vw, 38px); }
-  .intro p, .playground p { font-size: 16px; margin: 12px auto 18px; }
+  .intro p { font-size: 16px; margin: 12px auto 18px; }
   .intro a { min-height: 47px; font-size: 16px; }
   .intro small { font-size: 12px; }
 }

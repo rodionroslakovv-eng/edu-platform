@@ -36,6 +36,7 @@ async function solveFormula(page: Page, path: string) {
 }
 
 test('public homepage opens before the cabinet and mini-games are absent', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Мир точных и естественных наук')
   await expect(page.getByRole('img', { name: 'Лисёнок Фемо' })).toHaveAttribute('src', '/images/femo.webp')
@@ -43,14 +44,20 @@ test('public homepage opens before the cabinet and mini-games are absent', async
   await expect.poll(() => page.locator('.science-art').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toHaveCount(0)
   await expect(page.getByRole('banner').getByRole('link', { name: 'Подписка', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Попробовать задачу', exact: true }).click()
+  await expect(page.locator('#try')).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Попробуй задачу', exact: true })).toBeInViewport()
   await page.getByRole('button', { name: '6 м/с', exact: true }).click()
   await expect(page.getByText('Верно. Скорость равна 120 ÷ 20 = 6 м/с.')).toBeVisible()
   const preview = page.getByRole('region', { name: 'Попробуй урок' })
-  for (const [subject, answer] of [['Алгебра', '32'], ['Геометрия', '120°'], ['Химия', '6'], ['Биология', 'Трава']] as const) {
-    await preview.getByRole('button', { name: subject, exact: true }).click()
+  for (const [subject, answer] of [['Алгебра', '32'], ['Геометрия', '120°'], ['Химия', '6'], ['Биология', 'Выбрать на сцене: Трава']] as const) {
+    const tab = preview.getByRole('button', { name: subject, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-pressed', 'true')
     await preview.getByRole('button', { name: answer, exact: true }).click()
     await expect(preview.getByText(/^Верно\./)).toBeVisible()
   }
+  await expect(preview.getByRole('progressbar', { name: 'Решённые задачи' })).toHaveAttribute('value', '5')
   await expect(page.getByRole('region', { name: 'Предметы' }).getByRole('link')).toHaveCount(5)
   await page.getByRole('link', { name: 'Кабинет', exact: true }).click()
   await expect(page).toHaveURL('/home')

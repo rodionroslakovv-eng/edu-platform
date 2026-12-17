@@ -1,237 +1,419 @@
 <script setup lang="ts">
 const samples = [
-  { id: 'physics', name: 'Физика', icon: 'i-lucide-bike', question: 'Велосипедист проехал 120 м за 20 секунд. Найди его среднюю скорость.', choices: ['4 м/с', '6 м/с', '8 м/с'], answer: 1, hint: 'Раздели пройденный путь на время движения.', solution: 'Скорость равна 120 ÷ 20 = 6 м/с.' },
-  { id: 'algebra', name: 'Алгебра', icon: 'i-lucide-sigma', question: 'На каждом шаге число точек удваивается. Сначала была одна. Сколько их после пяти шагов?', choices: ['10', '16', '32'], answer: 2, hint: 'Умножь единицу на два пять раз.', solution: 'Получаем 2⁵ = 32 точки.' },
-  { id: 'geometry', name: 'Геометрия', icon: 'i-lucide-triangle', question: 'Два смежных угла образуют развёрнутый угол. Один равен 60°. Чему равен второй?', choices: ['120°', '90°', '30°'], answer: 0, hint: 'Вместе эти углы дают 180°.', solution: 'Второй угол равен 180° − 60° = 120°.' },
-  { id: 'chemistry', name: 'Химия', icon: 'i-lucide-flask-conical', question: 'Сколько атомов водорода в трёх молекулах воды?', choices: ['3', '6', '9'], answer: 1, hint: 'В каждой молекуле H₂O два атома водорода.', solution: 'В трёх молекулах 3 × 2 = 6 атомов водорода.' },
-  { id: 'biology', name: 'Биология', icon: 'i-lucide-leaf', question: 'Кузнечик ест траву, а лягушка ловит кузнечиков. Кто в этой цепи сам создаёт органические вещества из неорганических?', choices: ['Трава', 'Кузнечик', 'Лягушка'], answer: 0, hint: 'Кто использует энергию солнечного света для фотосинтеза?', solution: 'Трава образует органические вещества при фотосинтезе.' }
+  {
+    id: 'physics', name: 'Физика', icon: 'i-lucide-bike', title: 'Скорость на велотреке',
+    question: 'Велосипедист проехал 120 м за 20 секунд. Найди его среднюю скорость.',
+    choices: ['4 м/с', '6 м/с', '8 м/с'], answer: 1,
+    hint: 'Раздели пройденный путь на время движения.', solution: 'Скорость равна 120 ÷ 20 = 6 м/с.'
+  },
+  {
+    id: 'algebra', name: 'Алгебра', icon: 'i-lucide-sigma', title: 'Рост в два раза',
+    question: 'Сначала была одна точка. На каждом шаге число точек удваивается. Сколько их станет после пяти шагов?',
+    choices: ['10', '16', '32'], answer: 2,
+    hint: 'Умножь единицу на два пять раз.', solution: 'Получаем 2⁵ = 32 точки.'
+  },
+  {
+    id: 'geometry', name: 'Геометрия', icon: 'i-lucide-triangle', title: 'Углы на прямой',
+    question: 'Один из смежных углов равен 60°. Чему равен второй?',
+    choices: ['120°', '90°', '30°'], answer: 0,
+    hint: 'Вместе эти углы дают 180°.', solution: 'Второй угол равен 180° − 60° = 120°.'
+  },
+  {
+    id: 'chemistry', name: 'Химия', icon: 'i-lucide-flask-conical', title: 'Из чего состоит вода',
+    question: 'Сколько атомов водорода в трёх молекулах воды?',
+    choices: ['3', '6', '9'], answer: 1,
+    hint: 'В каждой молекуле H₂O два атома водорода.', solution: 'В трёх молекулах 3 × 2 = 6 атомов водорода.'
+  },
+  {
+    id: 'biology', name: 'Биология', icon: 'i-lucide-leaf', title: 'Пищевая цепь у пруда',
+    question: 'Кто в этой пищевой цепи сам образует органические вещества с помощью света?',
+    choices: ['Трава', 'Кузнечик', 'Лягушка'], answer: 0,
+    hint: 'Вспомни, кто использует солнечный свет для фотосинтеза.',
+    solution: 'Трава образует органические вещества при фотосинтезе. Кузнечик и лягушка получают их с пищей.'
+  }
 ]
+
 const ready = ref(false)
 onMounted(() => {
   ready.value = true
 })
+
 const active = ref(0)
 const answers = ref<number[]>([])
+const hints = ref<boolean[]>([])
 const sample = computed(() => samples[active.value]!)
 const selected = computed(() => answers.value[active.value])
 const correct = computed(() => selected.value === sample.value.answer)
+const solvedCount = computed(() => samples.filter((item, index) => answers.value[index] === item.answer).length)
+const allSolved = computed(() => solvedCount.value === samples.length)
+const selectedNext = computed(() => {
+  for (let offset = 1; offset < samples.length; offset++) {
+    const index = (active.value + offset) % samples.length
+    if (answers.value[index] !== samples[index]!.answer) return index
+  }
+  return active.value
+})
+
+const time = ref(0)
+const playing = ref(false)
+const growthStep = ref(0)
+const dotCountText = computed(() => {
+  const count = 2 ** growthStep.value
+  return count + ' ' + (count === 1 ? 'точка' : count < 5 ? 'точки' : 'точек')
+})
+const showStraight = ref(false)
+const markedHydrogen = ref<number[]>([])
+let frame = 0
+
+function stopRide() {
+  cancelAnimationFrame(frame)
+  playing.value = false
+}
+
+function playRide() {
+  if (playing.value) {
+    stopRide()
+    return
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    time.value = 20
+    return
+  }
+  if (time.value >= 20) time.value = 0
+  const initialTime = time.value
+  const start = performance.now()
+  playing.value = true
+  function advance(now: number) {
+    time.value = Math.min(20, initialTime + (now - start) / 200)
+    if (time.value < 20) frame = requestAnimationFrame(advance)
+    else stopRide()
+  }
+  frame = requestAnimationFrame(advance)
+}
+
+function toggleHydrogen(index: number) {
+  if (markedHydrogen.value.includes(index)) {
+    markedHydrogen.value = markedHydrogen.value.filter(atom => atom !== index)
+  } else {
+    markedHydrogen.value.push(index)
+  }
+}
+
+function selectAnswer(index: number) {
+  answers.value[active.value] = index
+}
+
+watch(active, stopRide)
+onBeforeUnmount(() => {
+  if (playing.value) stopRide()
+})
 </script>
 
 <template>
   <section
     class="try-lesson"
+    :data-subject="sample.id"
     aria-label="Попробуй урок"
   >
-    <div
-      class="try-tabs"
-      role="group"
-      aria-label="Предмет примера"
-    >
-      <button
-        v-for="(item, i) in samples"
-        :key="item.id"
-        :disabled="!ready"
-        :aria-pressed="i === active"
-        type="button"
-        @click="active = i"
+    <div class="try-toolbar">
+      <div
+        class="try-tabs"
+        role="group"
+        aria-label="Предмет примера"
       >
-        <UIcon :name="item.icon" />
-        {{ item.name }}
-      </button>
-    </div>
-    <div
-      :key="sample.id"
-      class="try-scene"
-      :class="sample.id"
-      aria-hidden="true"
-    >
-      <template v-if="active === 0">
-        <svg
-          viewBox="0 0 560 164"
-          preserveAspectRatio="xMidYMax slice"
-          width="100%"
-          height="100%"
+        <button
+          v-for="(item, i) in samples"
+          :key="item.id"
+          :disabled="!ready"
+          :aria-pressed="i === active"
+          type="button"
+          @click="active = i"
         >
-          <rect
-            width="560"
-            height="164"
-            fill="#bce7f3"
-          />
-          <circle
-            cx="430"
-            cy="44"
-            r="33"
-            fill="#fff2bc"
-          />
-          <path
-            d="M0 88 95 31 194 91 318 13 459 101 530 48 560 69V164H0Z"
-            fill="#86bdc3"
-          />
-          <path
-            d="M265 46 318 13 367 44 333 35 315 46 302 35Z"
-            fill="#f2fbff"
-          />
-          <path
-            d="M0 88Q90 63 206 103T403 86T560 77V164H0Z"
-            fill="#5eab95"
-          />
-          <path
-            d="M0 98Q100 138 254 105T560 103V164H0Z"
-            fill="#9bd696"
-          />
-          <path
-            d="M0 128H560V164H0Z"
-            fill="#385074"
-          />
-          <path
-            d="M0 148H560"
-            stroke="white"
-            stroke-width="2"
-            stroke-dasharray="22 23"
-          />
-          <g fill="#286b61">
-            <path
-              v-for="x in [36, 62, 475, 500, 540]"
-              :key="x"
-              :transform="'translate(' + x + ' 125)'"
-              d="M-3 0V-13H-19L-9-30H-15L0-63 15-30H9L19-13H3V0Z"
-            />
-          </g>
-        </svg>
-        <span class="ride"><UIcon name="i-lucide-bike" /></span>
-        <strong>120 м · 20 с</strong>
-      </template>
-      <div
-        v-else-if="active === 1"
-        class="powers"
-      >
-        <span
-          v-for="n in [1, 2, 4, 8, 16]"
-          :key="n"
+          <UIcon :name="item.icon" />
+          {{ item.name }}
+        </button>
+      </div>
+      <div class="try-progress">
+        <progress
+          :value="solvedCount"
+          :max="samples.length"
+          aria-label="Решённые задачи"
+        />
+        <span>{{ solvedCount }} / {{ samples.length }} решено</span>
+      </div>
+    </div>
+
+    <div class="try-layout">
+      <div class="try-intro">
+        <h3>{{ sample.title }}</h3>
+        <p class="try-prompt">
+          {{ sample.question }}
+        </p>
+      </div>
+
+      <div class="try-model">
+        <div
+          v-if="sample.id === 'physics'"
+          class="try-scene landscape"
         >
-          <i
-            v-for="dot in n"
-            :key="dot"
-          />
-        </span>
-        <b>?</b>
+          <img
+            src="/images/try-physics.webp"
+            alt="Велодорожка у подножия гор"
+            width="1000"
+            height="667"
+            loading="lazy"
+            decoding="async"
+          >
+          <div class="track">
+            <span>0 м</span>
+            <span>120 м</span>
+          </div>
+          <span
+            class="ride"
+            :style="{ left: (10 + time * 4) + '%' }"
+            aria-hidden="true"
+          ><UIcon name="i-lucide-bike" /></span>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'algebra'"
+          class="try-scene dot-scene"
+        >
+          <div class="growth-board">
+            <span>Шаг {{ growthStep }} из 5</span>
+            <div
+              v-if="growthStep < 5 || correct"
+              class="dots"
+              :style="{ '--columns': Math.min(8, 2 ** growthStep) }"
+              :aria-label="dotCountText"
+              role="img"
+            >
+              <i
+                v-for="dot in 2 ** growthStep"
+                :key="dot"
+              />
+            </div>
+            <span
+              v-else
+              class="unknown"
+            >?</span>
+          </div>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'geometry'"
+          class="try-scene angle-scene"
+        >
+          <div
+            class="angle-diagram"
+            :class="{ 'show-straight': showStraight }"
+            role="img"
+            :aria-label="showStraight ? 'Сумма углов 180°' : 'Два смежных угла, угол справа 60°'"
+          >
+            <div class="angle-sector" />
+            <div class="angle-baseline" />
+            <div class="angle-ray" />
+            <b class="angle-unknown">{{ correct ? '120°' : '?' }}</b>
+            <b class="angle-known">60°</b>
+            <strong v-if="showStraight">180°</strong>
+          </div>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'chemistry'"
+          class="try-scene molecule-scene"
+        >
+          <div
+            v-for="molecule in 3"
+            :key="molecule"
+            class="molecule"
+            role="group"
+            :aria-label="'Молекула воды ' + molecule"
+          >
+            <span class="oxygen">O</span>
+            <div class="hydrogen-pair">
+              <button
+                v-for="atom in [molecule * 2 - 1, molecule * 2]"
+                :key="atom"
+                :disabled="!ready"
+                :aria-label="'Атом водорода ' + atom"
+                :aria-pressed="markedHydrogen.includes(atom)"
+                type="button"
+                @click="toggleHydrogen(atom)"
+              >
+                H
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          v-else
+          class="try-scene pond"
+        >
+          <img
+            src="/images/try-biology.webp"
+            alt="Трава, кузнечик и лягушка на берегу пруда"
+            width="1000"
+            height="645"
+            loading="lazy"
+            decoding="async"
+          >
+          <div class="pond-targets">
+            <button
+              v-for="(choice, i) in sample.choices"
+              :key="choice"
+              :disabled="!ready"
+              :aria-label="'Выбрать на сцене: ' + choice"
+              :aria-pressed="selected === i"
+              :data-result="selected === i ? (correct ? 'correct' : 'retry') : undefined"
+              type="button"
+              @click="selectAnswer(i)"
+            >
+              <span class="target-label">
+                <UIcon :name="selected === i && correct ? 'i-lucide-check' : 'i-lucide-crosshair'" />
+                {{ choice }}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="sample.id === 'physics'"
+          class="model-controls"
+        >
+          <button
+            class="model-action"
+            :disabled="!ready"
+            type="button"
+            @click="playRide"
+          >
+            <UIcon :name="playing ? 'i-lucide-pause' : 'i-lucide-play'" />
+            {{ playing ? 'Пауза' : time >= 20 ? 'Повторить' : 'Запустить' }}
+          </button>
+          <input
+            v-model.number="time"
+            type="range"
+            min="0"
+            max="20"
+            step="0.1"
+            aria-label="Время поездки в секундах"
+            @input="stopRide"
+          >
+          <output>{{ Math.round(time) }} с · {{ Math.round(time * 6) }} м</output>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'algebra'"
+          class="model-controls"
+        >
+          <button
+            class="model-action"
+            :disabled="!ready"
+            type="button"
+            @click="growthStep = (growthStep + 1) % 6"
+          >
+            <UIcon :name="growthStep < 5 ? 'i-lucide-plus' : 'i-lucide-rotate-ccw'" />
+            {{ growthStep < 5 ? 'Удвоить точки' : 'Сначала' }}
+          </button>
+          <output>{{ growthStep < 5 || correct ? dotCountText : 'Сколько теперь?' }}</output>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'geometry'"
+          class="model-controls"
+        >
+          <button
+            class="model-action"
+            :disabled="!ready"
+            :aria-pressed="showStraight"
+            type="button"
+            @click="showStraight = !showStraight"
+          >
+            <UIcon name="i-lucide-ruler" />
+            {{ showStraight ? 'Скрыть сумму' : 'Измерить весь угол' }}
+          </button>
+        </div>
+
+        <div
+          v-else-if="sample.id === 'chemistry'"
+          class="model-controls"
+        >
+          <span>Отметь атомы H</span>
+          <output aria-live="polite">Посчитано: {{ markedHydrogen.length }}</output>
+        </div>
+
+        <div
+          v-else
+          class="model-controls"
+        >
+          <span>Выбери организм на сцене</span>
+          <UIcon name="i-lucide-mouse-pointer-2" />
+        </div>
       </div>
-      <svg
-        v-else-if="active === 2"
-        viewBox="0 0 340 135"
-        width="100%"
-        height="100%"
-      >
-        <path
-          d="M92 110A78 78 0 0 1 209 42.45L170 110Z"
-          fill="#ffc587"
-        />
-        <path
-          d="M209 42.45A78 78 0 0 1 248 110H170Z"
-          fill="#88e1cf"
-        />
-        <path
-          d="M25 110H315M170 110 227 11"
-          stroke="#213b59"
-          stroke-width="4"
-          stroke-linecap="round"
-        />
-        <g
-          fill="#213b59"
-          font-size="21"
-          font-weight="800"
-        ><text
-          x="137"
-          y="80"
-        >?</text><text
-          x="202"
-          y="94"
-        >60°</text></g>
-      </svg>
-      <div
-        v-else-if="active === 3"
-        class="water"
-      >
-        <span
-          v-for="n in 3"
-          :key="n"
-        >O<i>H</i><i>H</i></span>
+
+      <div class="try-question">
+        <div class="try-options">
+          <button
+            v-for="(answer, i) in sample.choices"
+            :key="answer"
+            :disabled="!ready"
+            type="button"
+            :aria-pressed="selected === i"
+            :data-result="selected === i ? (correct ? 'correct' : 'retry') : undefined"
+            @click="selectAnswer(i)"
+          >
+            {{ answer }}
+            <UIcon :name="selected === i && correct ? 'i-lucide-circle-check' : 'i-lucide-circle'" />
+          </button>
+        </div>
+
+        <div class="feedback-area">
+          <div
+            class="try-result"
+            aria-live="polite"
+          >
+            <p
+              v-if="correct"
+              class="try-success"
+            >
+              {{ 'Верно. ' + sample.solution }}
+            </p>
+            <p
+              v-else-if="selected !== undefined || hints[active]"
+              class="try-hint"
+            >
+              {{ sample.hint }}
+            </p>
+          </div>
+          <NuxtLink
+            v-if="allSolved"
+            class="model-action"
+            to="/start"
+          >
+            Пройти диагностику <UIcon name="i-lucide-arrow-right" />
+          </NuxtLink>
+          <button
+            v-else-if="correct"
+            class="model-action"
+            type="button"
+            @click="active = selectedNext"
+          >
+            Следующая задача <UIcon name="i-lucide-arrow-right" />
+          </button>
+          <button
+            v-else-if="selected === undefined && !hints[active]"
+            class="hint-action"
+            :disabled="!ready"
+            type="button"
+            @click="hints[active] = true"
+          >
+            <UIcon name="i-lucide-lightbulb" /> Подсказка
+          </button>
+        </div>
       </div>
-      <div
-        v-else
-        class="food"
-      >
-        <UIcon name="i-lucide-sprout" /> → <UIcon name="i-lucide-bug" /> → <span>Лягушка</span>
-      </div>
-    </div>
-    <h2>{{ sample.question }}</h2>
-    <div class="try-options">
-      <button
-        v-for="(answer, i) in sample.choices"
-        :key="answer"
-        :disabled="!ready"
-        type="button"
-        :aria-pressed="selected === i"
-        :class="{ correct: correct && selected === i }"
-        @click="answers[active] = i"
-      >
-        {{ answer }}
-      </button>
-    </div>
-    <div
-      class="try-result"
-      aria-live="polite"
-    >
-      <p>{{ selected === undefined ? 'Выбери ответ, чтобы проверить себя.' : correct ? 'Верно. ' + sample.solution : sample.hint }}</p>
-      <button
-        v-if="correct"
-        type="button"
-        @click="active = (active + 1) % samples.length"
-      >
-        Дальше <UIcon name="i-lucide-arrow-right" />
-      </button>
     </div>
   </section>
 </template>
 
-<style scoped>
-.try-lesson { background: var(--studio-paper); color: var(--studio-ink); border: 1px solid #ffffff40; border-radius: 26px; box-shadow: 0 24px 56px #040e2247; padding: clamp(14px, 2.1vw, 28px); min-width: 0; }
-.try-tabs, .try-options { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0,1fr)); }
-.try-tabs button { display: grid; justify-items: center; gap: 5px; font-size: clamp(10px, 1vw, 13px); padding-block: 9px; font-weight: 750; border-radius: 12px; color: var(--studio-muted); }
-.try-tabs button:hover, .try-options button:hover { background: var(--studio-lilac); }
-.try-tabs button[aria-pressed=true] { background: #cdf6e8; color: #165242; }
-.try-tabs .iconify { font-size: 20px; }
-.try-scene { position: relative; display: grid; place-items: center; margin: 16px 0; height: clamp(114px, 12vw, 172px); border-radius: 16px; background: #e4effc; overflow: hidden; color: #213b59; }
-.try-scene svg { position: absolute; inset: 0; }
-.try-scene strong { position: absolute; top: 10%; left: 4%; border-radius: 8px; padding: 6px 10px; background: #172b47; color: #fff; font-size: 14px; }
-.ride { position: absolute; bottom: 14%; left: 56%; display: flex; font-size: clamp(56px, 5vw, 74px); color: #192e48; }
-@media (prefers-reduced-motion: no-preference) {
-  .ride { animation: arrive 2.1s ease-out; }
-  @keyframes arrive { from { left: 8%; } }
-}
-.algebra { background: #ece8ff; }
-.chemistry { background: #f8e2ea; }
-.biology { background: #daefce; }
-.powers, .water, .food { display: flex; align-items: center; justify-content: center; gap: clamp(13px, 2.2vw, 34px); font-size: 24px; font-weight: 800; }
-.powers span { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px; }
-.powers span:nth-child(n+4) { grid-template-columns: repeat(4,1fr); }
-.powers i { background: #6551ae; border-radius: 50%; width: clamp(8px, 1vw, 15px); aspect-ratio: 1; }
-.water { gap: clamp(44px, 5vw, 72px); }
-.water span, .water i { position: relative; display: grid; place-items: center; width: clamp(38px, 4vw, 56px); aspect-ratio: 1; background: #c4455c; color: white; border-radius: 50%; }
-.water i { position: absolute; top: 66%; left: -35%; width: 64%; font-size: 14px; font-style: normal; background: #fff; color: #23405d; }
-.water i + i { left: 71%; }
-.food { color: #255949; font-size: 17px; }
-.food .iconify { font-size: 38px; }
-.try-lesson h2 { font-size: clamp(17px, 1.6vw, 23px); line-height: 1.32; font-weight: 800; letter-spacing: -.02em; }
-.try-options { grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 18px; }
-.try-options button { border: 1px solid var(--studio-line); border-radius: 12px; padding: 12px 0; font-size: clamp(13px, 1.25vw, 16px); font-weight: 800; }
-.try-options [aria-pressed=true] { background: #ffe4ce; color: #79360c; }
-.try-options .correct { background: #b6eed6; color: #104c38; }
-.try-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; min-height: 32px; color: var(--studio-muted); font-size: 14px; font-weight: 650; }
-.try-result button { display: flex; align-items: center; gap: 5px; font-weight: 800; min-height: 40px; }
-@media (max-width: 540px) {
-  .try-tabs { gap: 0; }
-  .try-tabs button { font-size: clamp(8px, 2.53vw, 12px); }
-  .try-lesson { padding: 11px; border-radius: 18px; }
-}
-</style>
+<style scoped src="./diagnostic-preview.css"></style>
