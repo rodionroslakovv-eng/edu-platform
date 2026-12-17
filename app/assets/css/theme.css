@@ -89,7 +89,7 @@ html.dark .study-shell .side-progress progress::-webkit-progress-value { backgro
 html.dark :is(.studio-card, .studio-flow-card, .signup-panel, .study-search, .studio-badge,
   .studio-records, .studio-report-summary, .studio-metric-secondary, .studio-empty, .studio-controls,
   .atlas-subject-link, .atlas-subject, .atlas-overall, .atlas-empty, .studio-checkout-subject,
-  .studio-public-site .subject-card, .studio-method-steps li, .studio-questions-list details,
+  .studio-public-site .subject-card,
   .learning-program-chapter, .learning-program-chapter-header, .learning-program-continuation,
   .capsule-frame, .capsule-sheet, .capsule-reference-dialog, .capsule-result, .practice-response,
   .studio-quiz, .studio-preview, .studio-preview-body, .studio-assessment-review, .studio-result-explanation) {
@@ -162,6 +162,19 @@ html.dark :is(.studio-metric-primary, .studio-checkout-summary, .studio-entry-su
 html.dark .studio-landing .public-subjects .subject-card { background: var(--paper); border-color: var(--line); }
 html.dark .studio-landing .public-subjects .subject-card :is(h3, p, .subject-card-footer) { color: var(--ink); }
 html.dark .atlas-subject-mark { color: #eee; }
+html.dark .studio-method {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html.dark .studio-method .studio-hero-art {
+  background: var(--raised);
+  border-color: var(--line);
+  box-shadow: 0 14px 36px #0003;
+}
+html.dark .studio-method-icon { background: #343654; color: #c3c5ff; }
+html.dark .studio-method-icon-coral { background: var(--brand-soft); color: var(--brand); }
+html.dark .studio-method-icon-mint { background: #193e3b; color: #91e3c3; }
 html.dark :focus-visible { outline-color: #9fcaff; }
 
 html.dark .capsule {
@@ -224,3 +237,25 @@ html.dark .studio-public-site .studio-preview-answers button { color: var(--ink)
 html.dark .studio-public-site .studio-preview-answers button[aria-pressed=true] { color: #142039; background: #97e6ce; }
 html.dark .capsule :is(.lesson-lab-sliders span, .lesson-model-settings label span, .capsule-model-pane label) { color: var(--ink); }
 html.dark .study-shell :is(.week-plan, .profile-theme) h2 { font-size: 21px; font-weight: 800; }
+
+html.dark .skip-link, html.dark .feature-actions .button-dark {
+  background: #a5e5d0;
+  color: #101c2c;
+  border-color: #a5e5d0;
+}
+html.dark .study-shell .review-next-step {
+  background: var(--raised);
+  color: var(--ink);
+  border-color: var(--line);
+}
+html.dark .study-shell .review-next-step-primary {
+  background: var(--brand-soft);
+  border-color: #765046;
+}
+html.dark .study-shell .review-next-step > .iconify:first-child { color: var(--brand); }
+html.dark .study-shell .review-next-step small { color: var(--muted); }
+html.dark .study-shell .review-next-step:hover { border-color: var(--brand); }
+html.dark .study-shell .profile-subjects a {
+  background: color-mix(in srgb, var(--course) 28%, var(--paper));
+  color: color-mix(in srgb, var(--course) 26%, white);
+}

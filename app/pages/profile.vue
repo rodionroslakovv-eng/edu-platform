@@ -138,7 +138,7 @@ useSeoMeta({ title: 'Профиль' })
             v-for="course in courses"
             :key="course.slug"
             :to="'/subjects/' + course.slug"
-            :style="{ color: course.color, background: course.tint }"
+            :style="{ '--course': course.color, '--course-tint': course.tint }"
           >
             <UIcon :name="course.icon" /> {{ course.title }}
           </NuxtLink>
@@ -201,5 +201,6 @@ useSeoMeta({ title: 'Профиль' })
 }
 .profile-subjects { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 14px; }
 .profile-subjects a { display: inline-flex; gap: 6px; align-items: center; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 750; }
+.profile-subjects a { color: var(--course); background: var(--course-tint); }
 .profile-subjects a:hover { box-shadow: inset 0 0 0 1px currentColor; }
 </style>

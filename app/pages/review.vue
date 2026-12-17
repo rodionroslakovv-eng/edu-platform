@@ -21,6 +21,7 @@ useSeoMeta({ title: 'Повторение' })
 <template>
   <div class="page-container feature-page studio-support">
     <FeatureHeader
+      v-if="topics.length"
       title="Повторение"
       description="Закрепи материал и вернись к задачам, в которых ошибался."
       icon="i-lucide-repeat"
@@ -31,11 +32,24 @@ useSeoMeta({ title: 'Повторение' })
       aria-labelledby="review-empty-heading"
     >
       <div class="review-empty-intro">
-        <h2 id="review-empty-heading">
-          Пока нет тем для повторения
-        </h2>
-        <p>Здесь появятся пройденные темы и задания, к которым стоит вернуться.</p>
+        <h1 id="review-empty-heading">
+          Повторение
+        </h1>
+        <p>После первого урока здесь появятся пройденные темы. Задачи с ошибками соберём отдельно, чтобы ты мог решить их ещё раз.</p>
+        <NuxtLink
+          class="review-train"
+          to="/trainer"
+        >
+          Решить задачу с подсказками <UIcon name="i-lucide-arrow-right" />
+        </NuxtLink>
       </div>
+      <img
+        class="review-fox"
+        src="/images/femi-point.webp"
+        width="300"
+        height="410"
+        alt=""
+      >
       <div class="review-next-steps">
         <NuxtLink
           class="review-next-step review-next-step-primary"
@@ -121,40 +135,56 @@ useSeoMeta({ title: 'Повторение' })
 <style scoped>
 .review-empty {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: clamp(15px, 3vw, 39px);
-  padding: clamp(15px, 3.4vw, 41px);
-  background: #fffbf5;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  align-items: end;
+  overflow: hidden;
+  padding: 0;
+  background: var(--studio-paper);
 }
-
-.review-empty-intro h2 {
-  max-width: 15ch;
-  font-size: clamp(21px, 3.2vw, 40px);
+.review-empty-intro { padding: clamp(24px, 4vw, 54px); align-self: center; }
+.review-empty-intro h1 {
+  font-size: clamp(31px, 4vw, 50px);
   font-weight: 850;
   line-height: 1.08;
-  letter-spacing: -.049em;
-  text-wrap: balance;
+  letter-spacing: -.04em;
 }
-
 .review-empty-intro p {
-  max-width: 32ch;
-  margin-top: 9px;
-  color: #526172;
-  font-size: 13px;
-  font-weight: 600;
+  max-width: 47ch;
+  margin: 16px 0 24px;
+  color: var(--studio-muted);
+  font-size: 17px;
   line-height: 1.55;
 }
-
-.review-next-steps { display: grid; gap: 7px; }
-
+.review-empty .review-train {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  color: white;
+  background: #285fe4;
+  box-shadow: 0 4px #1640ab;
+  font-weight: 800;
+}
+.review-empty .review-train:hover { color: white; background: #174ac6; }
+.review-fox { width: min(100%, 250px); height: auto; justify-self: center; margin: 22px 16% -16px 0; }
+.review-next-steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: clamp(16px, 2.4vw, 32px);
+  background: var(--studio-paper);
+  border-top: 1px solid var(--studio-line);
+  position: relative;
+}
 .review-next-step {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   min-width: 0;
   gap: clamp(7px, 1.5vw, 14px);
-  padding: 11px;
+  padding: 18px;
   border: 1px solid #e4dbd2;
   border-radius: 12px;
   background: #fffdf9;
@@ -166,10 +196,16 @@ useSeoMeta({ title: 'Повторение' })
 .review-next-step > .iconify:first-child { width: 1.28em; height: 1.28em; color: #985337; }
 .review-next-step strong, .review-next-step small { display: block; }
 .review-next-step strong { font-size: 14px; font-weight: 850; line-height: 1.2; }
-.review-next-step small { margin-top: 3px; color: #526172; font-size: 11px; font-weight: 650; line-height: 1.35; }
+.review-next-step small { margin-top: 4px; color: #526172; font-size: 13px; font-weight: 600; line-height: 1.4; }
 
 @media (max-width: 670px) {
-  .review-empty { grid-template-columns: minmax(0, 1fr); }
-  .review-empty-intro h2 { max-width: none; }
+  .review-empty, .review-next-steps { grid-template-columns: minmax(0, 1fr); }
+  .review-empty { position: relative; }
+  .review-fox { position: absolute; width: 65px; top: 8px; right: 12px; margin: 0; }
+  .review-empty-intro { padding: 34px 18px 24px; }
+  .review-empty-intro h1 { font-size: clamp(22px, 7vw, 31px); }
+  .review-empty-intro p { margin-top: 40px; font-size: 15px; }
+  .review-empty .review-train { font-size: 14px; padding-inline: 12px; }
+  .review-next-step { padding: 12px; }
 }
 </style>

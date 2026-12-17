@@ -6,6 +6,10 @@ const samples = [
   { id: 'chemistry', name: 'Химия', icon: 'i-lucide-flask-conical', question: 'Сколько атомов водорода в трёх молекулах воды?', choices: ['3', '6', '9'], answer: 1, hint: 'В каждой молекуле H₂O два атома водорода.', solution: 'В трёх молекулах 3 × 2 = 6 атомов водорода.' },
   { id: 'biology', name: 'Биология', icon: 'i-lucide-leaf', question: 'Кузнечик ест траву, а лягушка ловит кузнечиков. Кто в этой цепи сам создаёт органические вещества из неорганических?', choices: ['Трава', 'Кузнечик', 'Лягушка'], answer: 0, hint: 'Кто использует энергию солнечного света для фотосинтеза?', solution: 'Трава образует органические вещества при фотосинтезе.' }
 ]
+const ready = ref(false)
+onMounted(() => {
+  ready.value = true
+})
 const active = ref(0)
 const answers = ref<number[]>([])
 const sample = computed(() => samples[active.value]!)
@@ -26,6 +30,7 @@ const correct = computed(() => selected.value === sample.value.answer)
       <button
         v-for="(item, i) in samples"
         :key="item.id"
+        :disabled="!ready"
         :aria-pressed="i === active"
         type="button"
         @click="active = i"
@@ -164,6 +169,7 @@ const correct = computed(() => selected.value === sample.value.answer)
       <button
         v-for="(answer, i) in sample.choices"
         :key="answer"
+        :disabled="!ready"
         type="button"
         :aria-pressed="selected === i"
         :class="{ correct: correct && selected === i }"

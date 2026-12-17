@@ -37,7 +37,8 @@ async function solveFormula(page: Page, path: string) {
 
 test('public homepage opens before the cabinet and mini-games are absent', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Мир точных и естественных наук')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Пойми, как устроен мир вокруг')
+  await expect(page.getByRole('img', { name: 'Лисёнок Феми' })).toHaveAttribute('src', '/images/femi-thumb.webp')
   await expect(page.getByRole('img', { name: /Лабораторная колба/ })).toBeVisible()
   await expect.poll(() => page.locator('.science-art').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toHaveCount(0)
@@ -61,7 +62,7 @@ test('public homepage opens before the cabinet and mini-games are absent', async
 
 test('open diagnostics recommend a subject without granting access', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('region', { name: 'Мир точных и естественных наук' }).getByRole('link', { name: 'Пройти диагностику', exact: true }).click()
+  await page.getByRole('region', { name: 'Пойми, как устроен мир вокруг' }).getByRole('link', { name: 'Пройти диагностику', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Входная диагностика' })).toBeVisible()
   for (const [index, item] of entryQuestions.entries()) {
     const selected = index === 0 ? (item.answer + 1) % item.options.length : item.answer
@@ -1050,6 +1051,25 @@ test('profile remembers the theme and the weekly goal shares plans with the sche
   await expect(root).toHaveClass(/dark/)
   await page.reload()
   await expect(page.getByRole('button', { name: 'Тёмная' })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('/')
+  const method = page.locator('.studio-method')
+  await expect(method).toHaveCSS('background-image', 'none')
+  await expect(method).toHaveCSS('background-color', 'rgb(24, 35, 53)')
+  await expect(method.locator('li').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await page.goto('/review')
+  const steps = page.locator('.review-next-step')
+  await expect(steps).toHaveCount(2)
+  for (const step of await steps.all()) {
+    const contrast = await step.evaluate((card) => {
+      const luminance = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).reduce((sum, channel, i) => {
+        const c = Number(channel) / 255
+        return sum + [0.2126, 0.7152, 0.0722][i]! * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      }, 0)
+      const background = luminance(getComputedStyle(card).backgroundColor)
+      return (luminance(getComputedStyle(card.querySelector('small')!).color) + 0.05) / (background + 0.05)
+    })
+    expect(contrast).toBeGreaterThanOrEqual(4.5)
+  }
   await page.goto('/goal')
   await expect(root).toHaveClass(/dark/)
   await expect(page.locator('.week-days button')).toHaveCount(7)

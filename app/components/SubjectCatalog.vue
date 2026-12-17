@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { subjects, lessonPath } from '#shared/learning'
 
-const props = defineProps<{ owned?: boolean }>()
+const props = defineProps<{ owned?: boolean, compact?: boolean }>()
 const { courses } = useFemoAccess()
 const { completed } = useLearningProgress()
 const ownedCourses = computed(() => courses.value.map(({ lessons, ...course }) => ({
@@ -55,6 +55,21 @@ const ownedCourses = computed(() => courses.value.map(({ lessons, ...course }) =
     </div>
   </section>
   <section
+    v-else-if="compact"
+    id="subjects"
+    class="choices"
+    aria-label="Предметы"
+  >
+    <NuxtLink
+      v-for="course in subjects"
+      :key="course.slug"
+      :to="{ path: '/subscribe', query: { subject: course.slug } }"
+    >
+      <span :style="{ background: course.tint, color: course.color }"><UIcon :name="course.icon" /></span>
+      {{ course.title }}
+    </NuxtLink>
+  </section>
+  <section
     v-else
     id="subjects"
     class="home-section public-subjects"
@@ -96,3 +111,21 @@ const ownedCourses = computed(() => courses.value.map(({ lessons, ...course }) =
     </div>
   </section>
 </template>
+
+<style scoped>
+.choices {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px clamp(20px, 5vw, 78px);
+  border-block: 2px solid var(--studio-line);
+  padding: 22px 12px;
+}
+.choices a { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; color: var(--studio-ink); }
+.choices a > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 25px; }
+.choices a:hover { transform: translateY(-3px); }
+@media (max-width: 950px) {
+  .choices { justify-content: space-evenly; gap: 4px; padding: 16px 3px; }
+  .choices a { flex-direction: column; font-size: clamp(10px, 2.7vw, 15px); gap: 5px; }
+}
+</style>

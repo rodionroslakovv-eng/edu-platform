@@ -24,44 +24,55 @@ const questions = [
 <template>
   <div class="studio-landing">
     <section
-      class="studio-hero science-hero"
+      class="welcome"
       aria-labelledby="hero-title"
     >
-      <div class="studio-public-container studio-hero-layout">
-        <div class="studio-hero-copy">
-          <p class="studio-hero-label">
-            <span><UIcon name="i-lucide-scan-line" /></span>
-            7 класс · 5 предметов
-          </p>
-          <h1 id="hero-title">
-            Мир точных
-            <span>и естественных наук</span>
-          </h1>
-          <p class="studio-hero-description">
-            Исследуй модели, разбирай задачи по шагам и проверяй себя. Начни с вопроса или пройди диагностику, чтобы выбрать первую тему.
-          </p>
-          <div class="studio-hero-actions">
-            <NuxtLink
-              class="studio-public-primary"
-              to="/start"
-            >
-              Пройти диагностику <UIcon name="i-lucide-arrow-right" />
-            </NuxtLink>
-            <a
-              class="studio-public-text-link"
-              href="#subjects"
-            >Все предметы <UIcon name="i-lucide-arrow-down-right" /></a>
-          </div>
-          <p class="studio-hero-meta">
-            <UIcon name="i-lucide-circle-check" /> {{ entryQuestions.length }} вопросов бесплатно и без регистрации
-          </p>
-        </div>
-        <DiagnosticPreview />
+      <div class="mascot">
+        <img
+          src="/images/femi-thumb.webp"
+          alt="Лисёнок Феми"
+          width="370"
+          height="400"
+          fetchpriority="high"
+        >
+        <UIcon name="i-lucide-atom" />
+        <UIcon name="i-lucide-flask-conical" />
+        <UIcon name="i-lucide-leaf" />
+        <UIcon name="i-lucide-sigma" />
+      </div>
+      <div class="intro">
+        <p class="grade">
+          7 класс · 5 предметов
+        </p>
+        <h1 id="hero-title">
+          Пойми, как устроен <span>мир вокруг</span>
+        </h1>
+        <p>Ставь опыты, проверяй догадки и решай задачи вместе с FEMO.</p>
+        <NuxtLink
+          class="begin"
+          to="/start"
+        >
+          Пройти диагностику <UIcon name="i-lucide-arrow-right" />
+        </NuxtLink>
+        <a
+          class="sample"
+          href="#try"
+        >Попробовать задачу</a>
+        <small>{{ entryQuestions.length }} вопросов бесплатно и без регистрации</small>
       </div>
     </section>
-
+    <SubjectCatalog compact />
     <div class="studio-public-container studio-landing-content">
-      <SubjectCatalog />
+      <section
+        id="try"
+        class="playground"
+      >
+        <div>
+          <h2>Какой предмет попробуешь?</h2>
+          <p>Выбери задачу и проверь свой ответ. Если застрянешь, появится подсказка.</p>
+        </div>
+        <DiagnosticPreview />
+      </section>
 
       <section
         id="learning"
@@ -70,7 +81,7 @@ const questions = [
       >
         <div class="studio-method-copy">
           <h2 id="learning-title">
-            Как устроено<br> обучение
+            Как устроено обучение
           </h2>
           <ol class="studio-method-steps">
             <li
@@ -130,39 +141,77 @@ const questions = [
 </template>
 
 <style scoped>
-.studio-public-site .studio-landing .science-hero {
-  color: #fafbff;
-  background:
-    radial-gradient(ellipse at 78% 96%, #385487, transparent 59%),
-    radial-gradient(ellipse at 15% 15%, #25475a, transparent 52%),
-    #101d38;
-  border: none;
+.welcome, .playground {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+  color: var(--studio-ink);
 }
-.science-hero::before { background: radial-gradient(circle, #b6d9ff4a 1px, transparent 1.2px) 0 0 / 25px 25px; }
-.science-hero::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: 7% -11% -37% 43%;
-  border: 1px solid #b4dcff40;
-  border-radius: 50%;
-  transform: rotate(-24deg);
-  box-shadow: 0 0 0 52px #a9cfff0c, 0 0 0 104px #a9cfff0c;
+.welcome {
+  width: min(1100px, 92%);
+  min-height: clamp(510px, 71svh, 740px);
+  margin: auto;
+  padding-block: 42px;
 }
-.science-hero .studio-hero-layout { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); gap: clamp(32px, 4vw, 60px); padding-block: clamp(40px, 5vw, 76px); }
-.science-hero .studio-hero-copy h1 { color: #fff; font-size: clamp(40px, 13.2cqi, 78px); line-height: 1.025; letter-spacing: -.045em; }
-.science-hero .studio-hero-copy h1 span { color: #a8f3d9; }
-.science-hero .studio-hero-label { width: fit-content; border: 1px solid #ffffff35; background: #ffffff0f; padding: 6px 14px 6px 8px; border-radius: 24px; color: #fff; }
-.science-hero .studio-hero-label > span { background: none; color: #a8f3d9; }
-.science-hero .studio-hero-description { color: #dae4f2; max-width: 42ch; }
-.science-hero .studio-hero-meta, .science-hero .studio-hero-meta .iconify { color: #bcd1eb; }
-.studio-landing .science-hero .studio-public-primary { color: #192946; background: #ffbd88; border-color: #ffbd88; }
-.studio-landing .science-hero .studio-public-primary:hover { background: #ffdab8; }
-.studio-landing .science-hero .studio-public-text-link { color: white; }
-@media (max-width: 850px) {
-  .science-hero .studio-hero-layout { grid-template-columns: 1fr; padding-block: 28px; gap: 22px; }
-  .science-hero .studio-hero-copy h1 { font-size: clamp(32px, 9.6vw, 56px); }
-  .science-hero .studio-hero-description { font-size: 15px; max-width: 50ch; }
+.mascot { width: 100%; max-width: 490px; margin: auto; position: relative; aspect-ratio: 1.14; isolation: isolate; }
+.mascot::before, .mascot::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; }
+.mascot::before { inset: 11% 11% 0; background: linear-gradient(145deg, #d6f6ff, #93caff); }
+.mascot::after { inset: 23% -1% 16%; border: 2px dashed #82b3f6; transform: rotate(-26deg); }
+.mascot img { position: absolute; width: 78%; left: 11%; height: 100%; object-fit: contain; object-position: center bottom; clip-path: ellipse(50% 52% at 50% 47%); }
+.mascot > span { position: absolute; width: 15%; height: 17%; }
+.mascot > span:nth-child(2) { left: 5%; top: 13%; color: #3876ee; transform: rotate(-15deg); }
+.mascot > span:nth-child(3) { right: 0; top: 53%; color: #9762ec; transform: rotate(22deg); }
+.mascot > span:nth-child(4) { left: 6%; bottom: 5%; color: #27ac77; transform: rotate(14deg); }
+.mascot > span:nth-child(5) { right: 1%; top: 3%; color: #ffae1b; transform: rotate(14deg); }
+.intro { text-align: center; display: grid; justify-items: center; }
+.intro .grade { font-size: 15px; color: #be481d; font-weight: 800; margin: 0 0 14px; }
+.intro h1, .playground h2 {
+  font-size: clamp(34px, 3.7vw, 54px);
+  line-height: 1.08;
+  font-weight: 850;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.intro h1 span { display: block; color: #265fd9; }
+.intro p, .playground p { margin: 18px 0 28px; max-width: 38ch; text-wrap: balance; font-size: 18px; line-height: 1.5; color: var(--studio-muted); }
+.intro a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 350px);
+  min-height: 52px;
+  font-size: 17px;
+  font-weight: 800;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.begin { background: #285fe4; color: white; box-shadow: 0 4px #1640ab; }
+.sample { color: var(--studio-ink); border: 2px solid var(--studio-line); box-shadow: 0 3px var(--studio-line); }
+.intro a:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.intro a:active { box-shadow: none; transform: translateY(3px); }
+.intro small { color: var(--studio-muted); font-size: 13px; }
+.playground { grid-template-columns: .8fr 1.2fr; padding-block: clamp(44px, 7vw, 100px); }
+.playground :deep(.try-lesson) { border: 2px solid var(--studio-line); box-shadow: 0 6px var(--studio-line); }
+.studio-method { margin-top: 0; }
+.studio-method h2 { font-size: clamp(30px, 3.3vw, 46px); text-wrap: balance; }
+.studio-method-steps h3 { font-size: 17px; }
+.studio-method-steps p { font-size: 15px; font-weight: 500; }
+:global(html.dark .intro .grade) { color: #ffb37f; }
+:global(html.dark .intro h1 span) { color: #83baff; }
+@media (prefers-reduced-motion: no-preference) {
+  .mascot > span:nth-child(even) { animation: fly 5s ease-in-out infinite; }
+  @keyframes fly { 50% { transform: translateY(-9px) rotate(1.5deg); } }
+}
+@media (max-width: 760px) {
+  .welcome, .playground { grid-template-columns: 1fr; gap: 12px; text-align: center; }
+  .welcome { padding-block: 16px 28px; }
+  .mascot { width: min(82%, 34svh, 320px); margin: auto; }
+  .intro .grade { margin-bottom: 7px; font-size: 13px; }
+  .intro h1, .playground h2 { font-size: clamp(27px, 8vw, 38px); }
+  .intro p, .playground p { font-size: 16px; margin: 12px auto 18px; }
+  .intro a { min-height: 47px; font-size: 16px; }
+  .intro small { font-size: 12px; }
 }
 </style>
