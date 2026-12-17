@@ -1,0 +1,12 @@
+.env
+.env.*
+.data/
+.nuxt/
+.nitro/
+.output/
+.cache/
+dist/
+.husky/_/
+coverage/
+playwright-report/
+test-results/
