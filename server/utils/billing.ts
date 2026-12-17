@@ -14,6 +14,9 @@ const guestCookie = 'femo7-guest'
 const previewPrice = 3990
 const accessDaysMs = subscriptionDays * 86_400_000
 
+export const selectedSubjectsSchema = z.array(z.enum(subjectSlugs)).min(1).max(subjectSlugs.length)
+  .refine(subjects => new Set(subjects).size === subjects.length)
+
 export function checkoutSettings() {
   const price = Number(process.env.FEMO_SUBJECT_MONTHLY_KZT)
   const pricePerSubject = Number.isInteger(price) && price > 0 && price <= 1_000_000 ? price : null
@@ -42,26 +45,30 @@ function previewSession(event: H3Event) {
   if (checked && checked.expiresAt > Date.now()) return { id, port, ...checked }
 }
 
-function sampleSubscriptions(now: number) {
+function previewSubscriptions(slugs: SubjectSlug[], now: number): Partial<Record<SubjectSlug, string>> {
   const end = new Date(now + accessDaysMs).toISOString()
-  return { physics: end, algebra: end }
+  return Object.fromEntries(slugs.map(slug => [slug, end]))
 }
 
-function publicGuestId(event: H3Event) {
-  const id = getCookie(event, guestCookie)
-  return id && /^[A-Za-z0-9_-]{32}$/.test(id) ? id : undefined
+function publicGuestSession(event: H3Event) {
+  const [id, ...slugs] = (getCookie(event, guestCookie) ?? '').split('.')
+  if (!id || !/^[A-Za-z0-9_-]{32}$/.test(id)) return
+  const selection = selectedSubjectsSchema.safeParse(slugs)
+  // Keep the guest ID from an older session so choosing subjects preserves browser progress.
+  return { id, subjects: selection.success ? selection.data : undefined }
 }
 
-export function startPreview(event: H3Event, sample: boolean, name = '') {
-  const publicGuest = isPublicDemo() && sample
+export function startPreview(event: H3Event, { sample, name = '', subjects }: { sample: boolean, name?: string, subjects?: SubjectSlug[] }) {
+  const publicGuest = isPublicDemo()
   if (!publicGuest && !allowPreview(event)) throw createError({ statusCode: 404 })
   const url = getRequestURL(event)
   const origin = getRequestHeader(event, 'origin')
   if (origin && origin !== url.origin) throw createError({ statusCode: 403 })
 
   if (publicGuest) {
-    const id = publicGuestId(event) ?? randomBytes(24).toString('base64url')
-    setCookie(event, guestCookie, id, {
+    if (!subjects) throw createError({ statusCode: 400, statusMessage: 'Select subjects for guest access' })
+    const id = publicGuestSession(event)?.id ?? randomBytes(24).toString('base64url')
+    setCookie(event, guestCookie, [id, ...subjects].join('.'), {
       httpOnly: true,
       sameSite: 'strict',
       secure: url.protocol === 'https:',
@@ -78,7 +85,7 @@ export function startPreview(event: H3Event, sample: boolean, name = '') {
   savePreview(port, id, {
     name,
     expiresAt: now + previewLifetime * 1000,
-    subjects: sample ? sampleSubscriptions(now) : {},
+    subjects: sample ? previewSubscriptions(['physics', 'algebra'], now) : {},
     orders: new Map()
   })
   setCookie(event, previewCookie, id, { httpOnly: true, sameSite: 'strict', path: '/', maxAge: previewLifetime })
@@ -96,8 +103,8 @@ export function endPreview(event: H3Event) {
 
 export async function readLearner(event: H3Event) {
   if (isPublicDemo()) {
-    const id = publicGuestId(event)
-    return id ? { id: `guest:${createHash('sha256').update(id).digest('hex')}`, name: '', preview: true } : null
+    const guest = publicGuestSession(event)
+    return guest?.subjects ? { id: `guest:${createHash('sha256').update(guest.id).digest('hex')}`, name: '', preview: true } : null
   }
   const auth = getAuth()
   const session = await auth?.api.getSession({ headers: event.headers })
@@ -109,7 +116,7 @@ export async function readLearner(event: H3Event) {
 export async function readSubscriptions(event: H3Event, account: Awaited<ReturnType<typeof readLearner>>): Promise<Partial<Record<SubjectSlug, string>>> {
   const result: Partial<Record<SubjectSlug, string>> = {}
   if (!account) return result
-  if (isPublicDemo()) return sampleSubscriptions(Date.now())
+  if (isPublicDemo()) return previewSubscriptions(publicGuestSession(event)?.subjects ?? [], Date.now())
   const now = new Date()
   if (account.preview) {
     const preview = previewSession(event)
@@ -127,7 +134,7 @@ export async function readSubscriptions(event: H3Event, account: Awaited<ReturnT
   return result
 }
 
-const orderSelection = z.object({ subjects: z.array(z.enum(subjectSlugs)).min(1).max(5) })
+const orderSelection = z.object({ subjects: selectedSubjectsSchema })
 
 export async function makeOrder(event: H3Event): Promise<SubscriptionOrder> {
   if (isPublicDemo()) throw createError({ statusCode: 404 })
@@ -136,7 +143,7 @@ export async function makeOrder(event: H3Event): Promise<SubscriptionOrder> {
   const account = await readLearner(event)
   if (!account) throw createError({ statusCode: 401 })
   const input = orderSelection.safeParse(await readBody(event))
-  if (!input.success || new Set(input.data.subjects).size !== input.data.subjects.length) {
+  if (!input.success) {
     throw createError({ statusCode: 400, statusMessage: 'Select unique subjects' })
   }
 

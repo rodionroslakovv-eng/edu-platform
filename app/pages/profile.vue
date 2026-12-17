@@ -89,11 +89,10 @@ useSeoMeta({ title: 'Профиль' })
       <aside class="studio-card studio-controls">
         <h2>Аккаунт</h2>
         <NuxtLink
-          v-if="!access?.publicDemo"
           class="studio-setting"
           to="/subscribe"
         >
-          <UIcon name="i-lucide-layers" /> Управлять подпиской <UIcon name="i-lucide-arrow-up-right" />
+          <UIcon name="i-lucide-layers" /> {{ access?.publicDemo ? 'Изменить предметы' : 'Управлять подпиской' }} <UIcon name="i-lucide-arrow-up-right" />
         </NuxtLink>
         <button
           class="studio-setting studio-setting-exit"

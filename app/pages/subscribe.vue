@@ -7,8 +7,11 @@ useSeoMeta({ title: 'Подписка' })
 
 const route = useRoute()
 const { access, refreshAccess } = useFemoAccess()
-const parsedSubjects = typeof route.query.subject === 'string' ? route.query.subject.split(',') : []
+const parsedSubjects = typeof route.query.subject === 'string'
+  ? route.query.subject.split(',')
+  : Object.keys(access.value?.publicDemo ? access.value.subscriptions : {})
 const selected = ref<SubjectSlug[]>(subjectSlugs.filter(slug => parsedSubjects.includes(slug)))
+const guestStep = ref(1)
 const order = ref<SubscriptionOrder>()
 const busy = ref(false)
 const interactive = ref(false)
@@ -18,8 +21,8 @@ const total = computed(() => unitPrice.value === null ? null : selected.value.le
 const selectedSubjects = computed(() => subjects.filter(subject => selected.value.includes(subject.slug)))
 const redirect = computed(() => selected.value.length ? `/subscribe?subject=${selected.value.join(',')}` : '/subscribe')
 const demo = computed(() => access.value?.account?.preview || (access.value?.previewEnabled && !access.value.accountEnabled))
-const step = computed(() => order.value?.status === 'paid' ? 3 : order.value ? 2 : 1)
-const stages = ['Предметы', 'Оплата', 'Доступ']
+const step = computed(() => access.value?.publicDemo ? guestStep.value : order.value?.status === 'paid' ? 3 : order.value ? 2 : 1)
+const stages = computed(() => ['Предметы', access.value?.publicDemo ? 'Подтверждение' : 'Оплата', 'Доступ'])
 const stageHeading = useTemplateRef<HTMLHeadingElement>('stage-heading')
 
 async function focusStage() {
@@ -32,7 +35,7 @@ onMounted(() => {
   interactive.value = true
 })
 
-if (typeof route.query.order === 'string' && access.value?.account) {
+if (!access.value?.publicDemo && typeof route.query.order === 'string' && access.value?.account) {
   const request = useRequestFetch()
   try {
     order.value = await request<SubscriptionOrder>(`/api/subscription/orders/${encodeURIComponent(route.query.order)}`)
@@ -43,10 +46,31 @@ if (typeof route.query.order === 'string' && access.value?.account) {
 }
 
 function toggle(slug: SubjectSlug) {
-  if (order.value) return
+  if (step.value !== 1 || busy.value) return
   selected.value = selected.value.includes(slug)
     ? selected.value.filter(item => item !== slug)
     : [...selected.value, slug]
+}
+
+async function showGuestStep(next: number) {
+  guestStep.value = next
+  message.value = ''
+  await focusStage()
+}
+
+async function confirmGuestSubjects() {
+  if (busy.value || guestStep.value !== 2 || !selected.value.length) return
+  busy.value = true
+  message.value = ''
+  try {
+    await $fetch('/api/preview', { method: 'POST', body: { subjects: selected.value } })
+    await refreshAccess()
+    await showGuestStep(3)
+  } catch {
+    message.value = 'Не удалось открыть предметы. Попробуй ещё раз.'
+  } finally {
+    busy.value = false
+  }
 }
 
 async function startPreview() {
@@ -116,7 +140,12 @@ async function reset() {
         <UIcon name="i-lucide-graduation-cap" /> FEMO · 7 класс
       </p>
       <h1>Собери свою подписку</h1>
-      <p>Выбери от одного до пяти предметов. Доступ к каждому откроется на {{ subscriptionDays }} дней после подтверждения оплаты.</p>
+      <p v-if="access?.publicDemo">
+        Выбери от одного до пяти предметов. После подтверждения они появятся в кабинете. На показе доступ бесплатный.
+      </p>
+      <p v-else>
+        Выбери от одного до пяти предметов. Доступ к каждому откроется на {{ subscriptionDays }} дней после подтверждения оплаты.
+      </p>
     </header>
 
     <ol
@@ -142,7 +171,7 @@ async function reset() {
 
     <div class="studio-flow-grid studio-checkout-grid">
       <section
-        v-if="!order"
+        v-if="step === 1"
         class="studio-checkout-selection"
         aria-labelledby="checkout-subjects"
       >
@@ -173,7 +202,7 @@ async function reset() {
               <span class="studio-checkout-subject-text">
                 <strong>{{ subject.title }}</strong>
                 <span>{{ subject.description }}</span>
-                <small v-if="access?.subscriptions[subject.slug]">Доступ до {{ expiryFormat.format(new Date(access.subscriptions[subject.slug]!)) }}</small>
+                <small v-if="!access?.publicDemo && access?.subscriptions[subject.slug]">Доступ до {{ expiryFormat.format(new Date(access.subscriptions[subject.slug]!)) }}</small>
               </span>
               <span
                 class="studio-checkout-check"
@@ -190,7 +219,62 @@ async function reset() {
       </section>
 
       <section
-        v-else
+        v-else-if="access?.publicDemo"
+        class="studio-flow-card studio-checkout-order"
+        aria-labelledby="guest-checkout-heading"
+      >
+        <span
+          class="studio-flow-icon"
+          :data-order-paid="step === 3"
+        ><UIcon :name="step === 3 ? 'i-lucide-check' : 'i-lucide-list-checks'" /></span>
+        <h2
+          id="guest-checkout-heading"
+          ref="stage-heading"
+          tabindex="-1"
+        >
+          {{ step === 3 ? 'Доступ открыт' : 'Подтверди выбор' }}
+        </h2>
+        <p v-if="step === 3">
+          Выбранные предметы уже в кабинете.
+        </p>
+        <p v-else>
+          Проверь список предметов перед подключением. Реквизиты для оплаты вводить не нужно.
+        </p>
+        <div class="studio-flow-actions">
+          <NuxtLink
+            v-if="step === 3"
+            to="/home"
+            class="studio-flow-button studio-flow-primary"
+          >Открыть кабинет <UIcon name="i-lucide-arrow-right" /></NuxtLink>
+          <button
+            v-else
+            type="button"
+            class="studio-flow-button studio-flow-primary"
+            :disabled="busy"
+            @click="confirmGuestSubjects"
+          >
+            {{ busy ? 'Подключаем…' : 'Подтвердить без оплаты' }}
+          </button>
+          <button
+            type="button"
+            class="studio-flow-text-button"
+            :disabled="busy"
+            @click="showGuestStep(1)"
+          >
+            Изменить предметы
+          </button>
+        </div>
+        <p
+          v-if="message"
+          class="studio-flow-message"
+          role="status"
+        >
+          {{ message }}
+        </p>
+      </section>
+
+      <section
+        v-else-if="order"
         class="studio-flow-card studio-checkout-order"
         aria-labelledby="checkout-status"
       >
@@ -297,15 +381,24 @@ async function reset() {
           Выбери хотя бы один предмет.
         </p>
         <div
-          v-if="total !== null"
+          v-if="access?.publicDemo || total !== null"
           class="studio-checkout-total"
           aria-live="polite"
         >
           <span>Итого</span>
-          <strong>{{ formatKzt(order?.amount ?? total) }}</strong>
+          <strong>{{ formatKzt(access?.publicDemo ? 0 : order?.amount ?? total ?? 0) }}</strong>
         </div>
 
-        <template v-if="!order">
+        <button
+          v-if="access?.publicDemo && step === 1"
+          type="button"
+          class="studio-flow-button studio-flow-primary"
+          :disabled="!interactive || !selected.length"
+          @click="showGuestStep(2)"
+        >
+          Продолжить <UIcon name="i-lucide-arrow-right" />
+        </button>
+        <template v-if="!access?.publicDemo && !order">
           <button
             v-if="access?.account && access.billingEnabled"
             type="button"

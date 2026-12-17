@@ -64,9 +64,6 @@ async function preview() {
         <p v-else-if="!courses.length && access?.account">
           Когда подписка будет оплачена, здесь появятся выбранные предметы и твой учебный план.
         </p>
-        <p v-else-if="!courses.length && access?.publicDemo">
-          Открой уроки физики и алгебры без регистрации.
-        </p>
         <p v-else-if="!courses.length">
           Создай аккаунт и выбери предметы, которые хочешь изучать.
         </p>
@@ -104,7 +101,7 @@ async function preview() {
             :disabled="!interactive || working"
             @click="preview"
           >
-            {{ working ? 'Открываем…' : access.publicDemo ? 'Открыть уроки' : 'Посмотреть демо' }}
+            {{ working ? 'Открываем…' : 'Посмотреть демо' }}
           </button>
         </div>
         <div
@@ -186,11 +183,10 @@ async function preview() {
         to="/path"
       >Мой путь <UIcon name="i-lucide-arrow-right" /></NuxtLink>
       <NuxtLink
-        v-if="!access?.publicDemo"
         class="study-home-add"
         to="/subscribe"
       >
-        Подключить предмет <UIcon name="i-lucide-plus" />
+        {{ access?.publicDemo ? 'Изменить предметы' : 'Подключить предмет' }} <UIcon name="i-lucide-plus" />
       </NuxtLink>
     </div>
   </div>
