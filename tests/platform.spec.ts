@@ -54,6 +54,9 @@ test('public homepage opens before the cabinet and mini-games are absent', async
   await page.getByRole('button', { name: '6 м/с', exact: true }).click()
   await expect(preview.getByText('120 м / 120 м', { exact: true })).toBeVisible()
   await expect(page.getByText('Верно. Скорость равна 120 ÷ 20 = 6 м/с.')).toBeVisible()
+  await preview.getByRole('button', { name: 'Выбрать другой предмет' }).click()
+  await expect(preview.getByRole('button', { name: 'Физика', exact: true })).toBeFocused()
+  await expect(preview.getByRole('group', { name: 'Выбери предмет' }).getByRole('button')).toHaveCount(5)
   for (const [subject, answer] of [['Алгебра', '32'], ['Геометрия', '120°'], ['Химия', '6'], ['Биология', 'Выбрать на сцене: Трава']] as const) {
     const tab = preview.getByRole('button', { name: subject, exact: true })
     await tab.click()

@@ -47,13 +47,13 @@ const selected = computed(() => answers.value[active.value])
 const correct = computed(() => selected.value === sample.value.answer)
 const solvedCount = computed(() => samples.filter((item, index) => answers.value[index] === item.answer).length)
 const allSolved = computed(() => solvedCount.value === samples.length)
-const selectedNext = computed(() => {
-  for (let offset = 1; offset < samples.length; offset++) {
-    const index = (active.value + offset) % samples.length
-    if (answers.value[index] !== samples[index]!.answer) return index
-  }
-  return active.value
-})
+const subjectPicker = ref<HTMLDivElement | null>(null)
+
+function focusSubjectPicker() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  subjectPicker.value?.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' })
+  subjectPicker.value?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus({ preventScroll: true })
+}
 
 const time = ref(0)
 const playing = ref(false)
@@ -143,30 +143,35 @@ onBeforeUnmount(() => {
     aria-label="Попробуй урок"
   >
     <div class="try-toolbar">
+      <div class="try-toolbar-heading">
+        <span id="preview-subject-label">Выбери предмет</span>
+        <div class="try-progress">
+          <progress
+            :value="solvedCount"
+            :max="samples.length"
+            aria-label="Решённые задачи"
+          />
+          <span>{{ solvedCount }} / {{ samples.length }} решено</span>
+        </div>
+      </div>
       <div
+        ref="subjectPicker"
         class="try-tabs"
         role="group"
-        aria-label="Предмет примера"
+        aria-labelledby="preview-subject-label"
       >
         <button
           v-for="(item, i) in samples"
           :key="item.id"
           :disabled="!ready"
           :aria-pressed="i === active"
+          :data-course="item.id"
           type="button"
           @click="active = i"
         >
           <UIcon :name="item.icon" />
           {{ item.name }}
         </button>
-      </div>
-      <div class="try-progress">
-        <progress
-          :value="solvedCount"
-          :max="samples.length"
-          aria-label="Решённые задачи"
-        />
-        <span>{{ solvedCount }} / {{ samples.length }} решено</span>
       </div>
     </div>
 
@@ -182,12 +187,14 @@ onBeforeUnmount(() => {
         <div
           v-if="sample.id === 'physics'"
           class="try-scene landscape"
+          :class="{ riding: playing }"
         >
           <img
-            src="/images/try-physics.webp"
-            alt="Велодорожка у подножия гор"
-            width="1000"
-            height="667"
+            class="track-background"
+            src="/images/try-track.webp"
+            alt=""
+            width="1080"
+            height="720"
             loading="lazy"
             decoding="async"
           >
@@ -202,25 +209,28 @@ onBeforeUnmount(() => {
             class="ride"
             :style="{ left: (10 + distance / 2) + '%' }"
             aria-hidden="true"
-          ><UIcon name="i-lucide-bike" /></span>
-          <button
-            type="button"
-            class="scene-hit"
-            :disabled="!ready"
-            :aria-label="playing ? 'Поставить поездку на паузу' : 'Запустить поездку на сцене'"
-            @click="playRide"
           >
-            <span
-              v-if="!playing && time === 0"
-              class="scene-control"
-            ><UIcon name="i-lucide-play" /> Запустить поездку</span>
-          </button>
-          <span
-            v-if="time > 0 || playing"
-            class="scene-caption ride-caption"
-          >
-            {{ distance }} м / 120 м
+            <img
+              src="/images/try-cyclist.webp"
+              alt=""
+              width="560"
+              height="373"
+              loading="lazy"
+              decoding="async"
+            >
           </span>
+          <dl class="ride-stats">
+            <div>
+              <dt>Путь</dt>
+              <dd class="ride-caption">
+                {{ distance }} м / 120 м
+              </dd>
+            </div>
+            <div>
+              <dt>Время</dt>
+              <dd>{{ Math.round(time) }} с</dd>
+            </div>
+          </dl>
         </div>
 
         <div
@@ -228,7 +238,7 @@ onBeforeUnmount(() => {
           class="try-scene dot-scene"
         >
           <div class="growth-board">
-            <span>Шаг {{ growthStep }} из 5</span>
+            <span>Шаг {{ growthStep }} из 5 · {{ dotCountText }}</span>
             <div
               class="dots"
               :style="{ '--columns': Math.min(8, 2 ** growthStep) }"
@@ -381,16 +391,16 @@ onBeforeUnmount(() => {
 
         <div
           v-if="sample.id === 'physics'"
-          class="model-controls"
+          class="model-controls transport"
         >
           <button
-            class="model-action"
+            class="model-action transport-play"
             :disabled="!ready"
             type="button"
             @click="playRide"
           >
-            <UIcon :name="playing ? 'i-lucide-pause' : 'i-lucide-play'" />
-            {{ playing ? 'Пауза' : time >= 20 ? 'Повторить' : 'Запустить' }}
+            <UIcon :name="playing ? 'i-lucide-pause' : time >= 20 ? 'i-lucide-rotate-ccw' : 'i-lucide-play'" />
+            {{ playing ? 'Пауза' : time >= 20 ? 'Повторить' : 'Запустить поездку' }}
           </button>
           <input
             v-model.number="time"
@@ -399,41 +409,9 @@ onBeforeUnmount(() => {
             max="20"
             step="0.1"
             aria-label="Время поездки в секундах"
+            :style="{ '--ride-time': (time * 5) + '%' }"
             @input="stopRide"
           >
-          <output>{{ Math.round(time) }} с · {{ distance }} м</output>
-        </div>
-
-        <div
-          v-else-if="sample.id === 'algebra'"
-          class="model-controls"
-        >
-          <button
-            class="model-action"
-            :disabled="!ready"
-            type="button"
-            @click="growthStep = (growthStep + 1) % 6"
-          >
-            <UIcon :name="growthStep < 5 ? 'i-lucide-plus' : 'i-lucide-rotate-ccw'" />
-            {{ growthStep < 5 ? 'Удвоить точки' : 'Сначала' }}
-          </button>
-          <output>{{ dotCountText }}</output>
-        </div>
-
-        <div
-          v-else-if="sample.id === 'geometry'"
-          class="model-controls"
-        >
-          <button
-            class="model-action"
-            :disabled="!ready"
-            :aria-pressed="showStraight"
-            type="button"
-            @click="showStraight = !showStraight"
-          >
-            <UIcon name="i-lucide-ruler" />
-            {{ showStraight ? 'Скрыть сумму' : 'Измерить весь угол' }}
-          </button>
         </div>
 
         <div
@@ -445,7 +423,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div
-          v-else
+          v-else-if="sample.id === 'biology'"
           class="model-controls"
           aria-live="polite"
         >
@@ -466,7 +444,10 @@ onBeforeUnmount(() => {
             @click="selectAnswer(i)"
           >
             {{ answer }}
-            <UIcon :name="selected === i && correct ? 'i-lucide-circle-check' : 'i-lucide-circle'" />
+            <UIcon
+              v-if="selected === i"
+              :name="correct ? 'i-lucide-check' : 'i-lucide-rotate-ccw'"
+            />
           </button>
         </div>
 
@@ -496,12 +477,12 @@ onBeforeUnmount(() => {
             Пройти диагностику <UIcon name="i-lucide-arrow-right" />
           </NuxtLink>
           <button
-            v-else-if="correct"
+            v-if="correct"
             class="model-action"
             type="button"
-            @click="active = selectedNext"
+            @click="focusSubjectPicker"
           >
-            Следующая задача <UIcon name="i-lucide-arrow-right" />
+            <UIcon name="i-lucide-layout-grid" /> Выбрать другой предмет
           </button>
           <button
             v-else-if="selected === undefined && !hints[active]"
