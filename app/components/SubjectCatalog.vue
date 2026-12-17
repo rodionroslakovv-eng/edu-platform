@@ -79,7 +79,10 @@ const ownedCourses = computed(() => courses.value.map(({ lessons, ...course }) =
           aria-hidden="true"
         >
           <span class="subject-icon"><UIcon :name="course.icon" /></span>
-          <span class="subject-mark">{{ course.mark }}</span>
+          <SubjectSketch
+            class="subject-sketch"
+            :name="course.slug"
+          />
         </div>
         <div class="subject-card-text">
           <h3>{{ course.title }}</h3>

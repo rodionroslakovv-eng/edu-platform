@@ -19,7 +19,8 @@ const illustration = guide?.illustration
 const experiment = guide?.experiment
 const explanation = guide?.explanation
 const formulaLab = guide?.formulaLab
-const example = lesson.example
+const extraCases = guide?.additionalExamples ?? []
+const examples = [lesson.example, ...extraCases]
 const lessonIndex = course.lessons.indexOf(lesson)
 const nextLesson = course.lessons[lessonIndex + 1]
 const nextPath = nextLesson ? lessonPath(course, nextLesson) : undefined
@@ -27,7 +28,8 @@ const coursePath = `/subjects/${course.slug}`
 
 type Stage
   = | { id: string, kind: 'opening', label: string, icon: string, point: number }
-    | { id: string, kind: 'forecast' | 'model' | 'formula' | 'example' | 'reflection' | 'practice', label: string, icon: string }
+    | { id: string, kind: 'example', label: string, icon: string, number: number }
+    | { id: string, kind: 'forecast' | 'model' | 'formula' | 'reflection' | 'practice', label: string, icon: string }
 
 const openingSteps = explanation?.steps ?? [{ title: lesson.concept, text: lesson.rule }]
 
@@ -42,17 +44,30 @@ const stages: Stage[] = [
   ...(experiment && illustration ? [{ id: 'forecast', kind: 'forecast' as const, label: 'Прогноз', icon: 'i-lucide-lightbulb' }] : []),
   ...(illustration ? [{ id: 'model', kind: 'model' as const, label: 'Проверь на модели', icon: 'i-lucide-scan-line' }] : []),
   ...(formulaLab ? [{ id: 'formula', kind: 'formula' as const, label: 'Формула в задаче', icon: 'i-lucide-calculator' }] : []),
-  { id: 'example', kind: 'example', label: 'Разбор задачи', icon: 'i-lucide-list-ordered' },
+  ...examples.map((_, number) => ({
+    id: number ? `example-${number + 1}` : 'example',
+    kind: 'example' as const,
+    number,
+    label: `Разбор задачи · ${number + 1} из ${examples.length}`,
+    icon: 'i-lucide-list-ordered'
+  })),
   ...(guide ? [{ id: 'reflection', kind: 'reflection' as const, label: 'Самопроверка', icon: 'i-lucide-message-square-text' }] : []),
   ...(lesson.questions.length ? [{ id: 'practice', kind: 'practice' as const, label: 'Практика', icon: 'i-lucide-pencil-line' }] : [])
 ]
 
 const index = ref(0)
 const revealed = ref(1)
-const solvedSteps = computed(() => Math.min(example.steps.length, activity.value.capsules[path]?.solvedSteps ?? 0))
+const stage = computed(() => stages[index.value]!)
+const extraCase = computed(() => stage.value.kind === 'example' ? extraCases[stage.value.number - 1] : undefined)
+const example = computed(() => extraCase.value ?? examples[0]!)
+const solvedSteps = computed(() => {
+  const saved = activity.value.capsules[path]
+  const legacy = stage.value.id === 'example' ? saved?.solvedSteps : 0
+  return Math.min(example.value.steps.length, saved?.solvedExamples?.[stage.value.id] ?? legacy ?? 0)
+})
 const transferSolved = ref(false)
 function onAnswered(solved: boolean) {
-  if (solved && revealed.value > solvedSteps.value) saveWalkthroughStep(path, revealed.value)
+  if (solved && revealed.value > solvedSteps.value) saveWalkthroughStep(path, stage.value.id, revealed.value)
 }
 const prediction = computed(() => {
   const answer = activity.value.capsules[path]?.prediction
@@ -67,32 +82,31 @@ const mounted = ref(false)
 const stageHeading = useTemplateRef<HTMLElement>('stage-heading')
 const referenceDialog = useTemplateRef<HTMLDialogElement>('reference-dialog')
 const formulaDialog = useTemplateRef<HTMLDialogElement>('formula-dialog')
-const stage = computed(() => stages[index.value]!)
 const openingPoint = computed(() => stage.value.kind === 'opening' ? openingSteps[stage.value.point] : undefined)
 const firstOpening = computed(() => stage.value.kind === 'opening' && stage.value.point === 0)
 const lastOpening = computed(() => stage.value.kind === 'opening' && stage.value.point === openingSteps.length - 1)
 const workedView = computed(() => {
   const views = guide?.exampleViews
-  if (stage.value.kind !== 'example' || !views?.length) return undefined
+  if (stage.value.kind !== 'example' || extraCase.value || !views?.length) return undefined
   return views[Math.min(revealed.value - 1, views.length - 1)]
 })
 const previewVariant = computed(() => {
   if (stage.value.kind !== 'opening' || !illustration) return undefined
   const variants = illustration.variants.length
-  return variants > 2 ? Math.min(stage.value.point, variants - 1) : Number(variants > 1 && lastOpening.value)
+  return variants > 2 ? Math.min(stage.value.point, variants - 1) : Number(variants > 1 && stage.value.point >= Math.min(2, openingSteps.length - 1))
 })
 const showIllustration = computed(() => Boolean(illustration) && stage.value.kind !== 'practice' && !finished.value)
 const blocks = [
-  { name: 'Объяснение', short: 'Теория', icon: 'i-lucide-book-open' },
-  { name: 'Разбор ситуаций', short: 'Разбор', icon: 'i-lucide-scan-line' },
-  { name: 'Реши сам', short: 'Реши сам', icon: 'i-lucide-pencil-line' }
+  { name: 'Объяснение', count: `${openingSteps.length} шагов`, short: 'Теория', icon: 'i-lucide-book-open' },
+  { name: 'Разбор ситуаций', count: `${examples.length} ситуации`, short: 'Разбор', icon: 'i-lucide-scan-line' },
+  { name: 'Реши сам', count: `${lesson.questions.length} задач`, short: 'Реши сам', icon: 'i-lucide-pencil-line' }
 ]
 const blockIndex = computed(() => stage.value.kind === 'opening' ? 0 : stage.value.kind === 'practice' || finished.value ? 2 : 1)
 const blockProgress = computed(() => {
   if (finished.value) return 1
   if (blockIndex.value === 0) return (index.value + 1) / openingSteps.length
   if (blockIndex.value === 2) return ((activity.value.capsules[path]?.practice?.index ?? 0) + 1) / lesson.questions.length
-  const offset = stage.value.kind === 'example' ? revealed.value / example.steps.length : 1
+  const offset = stage.value.kind === 'example' ? revealed.value / example.value.steps.length : 1
   return (index.value - openingSteps.length + offset) / (stages.length - openingSteps.length - 1)
 })
 watch(index, () => {
@@ -121,10 +135,10 @@ const action = computed(() => {
   if (stages[index.value + 1]?.kind === 'forecast') return 'К прогнозу'
   if (stages[index.value + 1]?.kind === 'model') return 'К модели'
   if (stages[index.value + 1]?.kind === 'formula') return 'К формулам'
-  if (stages[index.value + 1]?.kind === 'example') return 'К разбору'
-  if (stage.value.kind === 'example' && revealed.value < example.steps.length) {
+  if (stage.value.kind === 'example' && revealed.value < example.value.steps.length) {
     return 'Следующий шаг решения'
   }
+  if (stages[index.value + 1]?.kind === 'example') return stage.value.kind === 'example' ? 'Следующая ситуация' : 'К разбору'
   if (stages[index.value + 1]?.kind === 'practice') return 'К задачам'
   return index.value + 1 === stages.length ? 'Завершить капсулу' : 'Дальше'
 })
@@ -135,7 +149,7 @@ function openSavedStage() {
   const hashIndex = stages.findIndex(item => `#${item.id}` === hash)
   const savedIndex = stages.findIndex(item => item.id === activity.value.capsules[path]?.stage)
   index.value = Math.max(0, hashIndex >= 0 ? hashIndex : savedIndex)
-  if (stage.value.kind === 'example') revealed.value = Math.min(solvedSteps.value + 1, example.steps.length)
+  if (stage.value.kind === 'example') revealed.value = Math.min(solvedSteps.value + 1, example.value.steps.length)
 }
 
 onMounted(() => {
@@ -157,7 +171,11 @@ async function focusStage() {
 
 function goTo(next: number) {
   if (!canUseCapsule.value || !stages[next]) return
+  const returning = next < index.value
   index.value = next
+  if (stage.value.kind === 'example') {
+    revealed.value = returning ? Math.min(solvedSteps.value + 1, example.value.steps.length) : 1
+  }
   saveCapsuleStage(path, stage.value.id)
   if (route.hash) void router.replace({ path: route.path, query: route.query, hash: '' })
   void focusStage()
@@ -172,7 +190,7 @@ function finish(needsReview: boolean) {
 
 function advance() {
   if (!canAdvance.value) return
-  if (stage.value.kind === 'example' && revealed.value < example.steps.length) {
+  if (stage.value.kind === 'example' && revealed.value < example.value.steps.length) {
     revealed.value += 1
   } else if (index.value + 1 < stages.length) {
     goTo(index.value + 1)
@@ -255,13 +273,13 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
           </span>
           <span class="capsule-block-name">{{ block.name }}</span>
           <span class="capsule-block-short">{{ block.short }}</span>
-          <span class="capsule-block-number">0{{ i + 1 }}</span>
+          <span class="capsule-block-number">{{ block.count }}</span>
         </li>
       </ol>
 
       <div
         class="capsule-workspace capsule-frame"
-        :class="{ 'capsule-workspace-with-model': showIllustration }"
+        :class="{ 'capsule-workspace-with-model': showIllustration, 'capsule-case': extraCase && !finished }"
       >
         <div class="capsule-text-pane">
           <template v-if="finished">
@@ -447,10 +465,11 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
                   ref="stage-heading"
                   tabindex="-1"
                 >
-                  Как решить задачу?
+                  {{ extraCase?.title ?? 'Как решить задачу?' }}
                 </h1>
                 <LessonWalkthrough
                   :example="example"
+                  :questions="extraCase?.questions"
                   :revealed="revealed"
                   :solved-steps="solvedSteps"
                   @answered="onAnswered"
@@ -530,8 +549,16 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
         <aside
           v-if="showIllustration && illustration"
           class="capsule-model-pane"
-          :aria-label="stage.kind === 'formula' ? 'Формулы по теме' : 'Модель урока'"
+          :aria-label="extraCase ? 'Записи к задаче' : stage.kind === 'formula' ? 'Формулы по теме' : 'Модель урока'"
         >
+          <ExampleNotes
+            v-if="extraCase"
+            :key="stage.id"
+            :example="extraCase"
+            :revealed="revealed"
+            :solved="solvedSteps"
+            :subject="course.slug"
+          />
           <template v-if="formulaLab && stage.kind === 'formula'">
             <h2 class="capsule-formula-aside-heading">
               Формулы по теме
@@ -547,7 +574,7 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
             </dl>
           </template>
           <LessonIllustration
-            v-show="stage.kind !== 'formula'"
+            v-show="stage.kind !== 'formula' && !extraCase"
             v-model:variant="modelVariant"
             :illustration="illustration"
             :subject="course.slug"

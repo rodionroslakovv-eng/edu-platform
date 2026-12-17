@@ -44,6 +44,10 @@ async function restart() {
 <template>
   <div class="page-container public-page studio-flow studio-flow-public">
     <header class="studio-flow-heading">
+      <SubjectSketch
+        name="physics"
+        class="flow-sketch"
+      />
       <p class="studio-flow-kicker">
         <UIcon name="i-lucide-scan-line" /> 7 класс · бесплатно
       </p>

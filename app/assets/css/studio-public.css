@@ -251,7 +251,7 @@
   color: var(--studio-ink);
   font-size: clamp(36px, 4vw, 57px);
   font-weight: 800;
-  letter-spacing: -.06em;
+  letter-spacing: -.045em;
   line-height: 1.03;
 }
 
@@ -298,11 +298,15 @@
   font-size: 20px;
 }
 
-.studio-landing .public-subjects .subject-mark {
-  position: relative;
-  z-index: 1;
-  font-size: clamp(10px, 1.2vw, 17px);
-  letter-spacing: -.035em;
+.studio-landing .public-subjects .subject-sketch {
+  width: min(58%, 103px);
+  height: 100px;
+  color: var(--subject);
+  opacity: .78;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .subject-sketch { transition: transform .22s ease; }
+  .subject-card:is(:hover, :focus-visible) .subject-sketch { transform: rotate(6deg) scale(1.05); }
 }
 
 .studio-landing .public-subjects .subject-card-text {
@@ -572,7 +576,7 @@
   .studio-landing .public-subjects .subject-card-art { min-height: 54px; }
   .studio-landing .public-subjects .subject-card-text { padding: 10px 9px 12px; }
   .studio-landing .public-subjects .subject-card-footer { margin-inline: 9px; padding-block: 7px; }
-  .studio-landing .public-subjects .subject-mark { font-size: 12px; }
+  .studio-landing .public-subjects .subject-sketch { height: 70px; }
 }
 
 @media (max-width: 425px) {

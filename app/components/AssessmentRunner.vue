@@ -85,6 +85,11 @@ async function nextQuestion() {
       <UIcon name="i-lucide-arrow-left" /> Все тесты
     </NuxtLink>
     <header class="studio-flow-heading studio-assessment-heading">
+      <SubjectSketch
+        v-if="mode === 'intro'"
+        :name="variant === 'test' ? assessment.id : variant === 'olympiad' ? 'geometry' : 'physics'"
+        class="flow-sketch"
+      />
       <p class="studio-flow-kicker">
         <UIcon :name="assessment.icon" />
         {{ variant === 'diagnostic' ? 'Старт обучения' : variant === 'olympiad' ? 'Задачи повышенной сложности' : 'Тест по предмету' }}

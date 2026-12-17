@@ -218,6 +218,14 @@
     grid-template-columns: minmax(0, 1.46fr) minmax(min(49.25%, 585px), 1fr);
   }
 }
+.capsule-workspace-with-model.capsule-case {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 760px) {
+  .capsule-workspace-with-model.capsule-case:has(.capsule-sheet[data-kind="example"]) {
+    grid-template: 'model' minmax(0, .65fr) 'sheet' minmax(0, 1.35fr) 'actions' auto / minmax(0, 1fr);
+  }
+}
 .capsule-text-pane, .capsule-exercise { display: contents; }
 .capsule-model-pane {
   display: flex;
@@ -720,7 +728,7 @@
     grid-template: 'sheet' minmax(0, 1fr) 'model' minmax(0, .94fr) 'actions' auto / minmax(0, 1fr);
   }
   .capsule-workspace-with-model:has(.lesson-model-settings[open]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
-  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]):not(:has(.lesson-model-settings[open])) { grid-template-rows: minmax(0, 1fr) minmax(0, .78fr) auto; }
+  .capsule-workspace-with-model:not(.capsule-case):has(.capsule-sheet[data-kind="example"]):not(:has(.lesson-model-settings[open])) { grid-template-rows: minmax(0, 1fr) minmax(0, .78fr) auto; }
   .capsule-main-formula .capsule-workspace-with-model { grid-template: 'sheet' minmax(0, 1fr) 'actions' auto / minmax(0, 1fr); }
   .capsule-main-formula .capsule-model-pane { display: none; }
   .capsule-sheet { padding: 10px 12px; border-radius: 12px; }

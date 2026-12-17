@@ -2,7 +2,7 @@
 import { authClient } from '~/utils/auth-client'
 
 const { activity, ready, setName } = useFemoActivity()
-const { access, refreshAccess } = useFemoAccess()
+const { access, courses, refreshAccess } = useFemoAccess()
 const name = ref('')
 const saved = ref(false)
 const exiting = ref(false)
@@ -46,6 +46,7 @@ useSeoMeta({ title: 'Профиль' })
   <div class="page-container feature-page studio-support">
     <FeatureHeader
       title="Профиль"
+      description="Здесь можно изменить имя и выбрать предметы для занятий."
       icon="i-lucide-circle-user-round"
     />
     <div class="studio-split studio-profile">
@@ -88,6 +89,19 @@ useSeoMeta({ title: 'Профиль' })
       </form>
       <aside class="studio-card studio-controls">
         <h2>Аккаунт</h2>
+        <div
+          v-if="courses.length"
+          class="profile-subjects"
+        >
+          <NuxtLink
+            v-for="course in courses"
+            :key="course.slug"
+            :to="'/subjects/' + course.slug"
+            :style="{ color: course.color, background: course.tint }"
+          >
+            <UIcon :name="course.icon" /> {{ course.title }}
+          </NuxtLink>
+        </div>
         <NuxtLink
           class="studio-setting"
           to="/subscribe"
@@ -113,3 +127,9 @@ useSeoMeta({ title: 'Профиль' })
     </div>
   </div>
 </template>
+
+<style scoped>
+.profile-subjects { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 14px; }
+.profile-subjects a { display: inline-flex; gap: 6px; align-items: center; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 750; }
+.profile-subjects a:hover { box-shadow: inset 0 0 0 1px currentColor; }
+</style>

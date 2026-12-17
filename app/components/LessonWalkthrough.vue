@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { Lesson } from '#shared/learning'
+import type { Lesson, WalkthroughQuestion } from '#shared/learning'
 import { walkthroughQuestions } from '~/data/walkthrough-questions'
 
-const props = defineProps<{ example: Lesson['example'], revealed: number, solvedSteps?: number }>()
+const props = defineProps<{ example: Lesson['example'], questions?: WalkthroughQuestion[], revealed: number, solvedSteps?: number }>()
 const emit = defineEmits<{ answered: [solved: boolean] }>()
 const route = useRoute()
-const steps = walkthroughQuestions[String(route.params.lesson)]
+const steps = props.questions ?? walkthroughQuestions[String(route.params.lesson)]
 const current = computed(() => steps?.[props.revealed - 1])
 const solved = ref(new Set<number>())
 const mistake = ref<number>()
@@ -34,7 +34,10 @@ async function choose(index: number) {
 
 <template>
   <div class="capsule-example">
-    <p class="capsule-example-prompt">
+    <p
+      v-if="!questions"
+      class="capsule-example-prompt"
+    >
       {{ example.prompt }}
     </p>
     <div class="walkthrough-progress">

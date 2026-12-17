@@ -1,9 +1,4 @@
-interface WalkthroughQuestion {
-  question: string
-  options: [string, string, string]
-  answer: 0 | 1 | 2
-  hint: string
-}
+import type { WalkthroughQuestion } from '#shared/learning'
 
 export const walkthroughQuestions: Record<string, WalkthroughQuestion[]> = {
   'motion': [

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { entryQuestions } from '../app/data/entry-assessment'
 import { courseTests } from '../server/data/assessments'
+import { additionalExamples } from '../server/data/additional-examples'
 import { courses } from '../server/data/curriculum'
 import { physicsFormulaLabs } from '../server/data/physics-formulas'
 import type { LearningAccess } from '../shared/learning'
@@ -176,6 +177,8 @@ test('lesson practice and subject test persist within an open subscription', asy
   await expect(page.getByRole('heading', { name: 'Смотрим из автобуса', level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Дальше в объяснении' }).click()
   await expect(page.getByRole('heading', { name: 'Смотрим с тротуара', level: 1 })).toBeVisible()
+  await page.getByRole('button', { name: 'Дальше в объяснении' }).click()
+  await page.getByRole('button', { name: 'Дальше в объяснении' }).click()
   await page.getByRole('button', { name: 'К прогнозу' }).click()
   await expect(page.getByRole('button', { name: 'К модели' })).toBeDisabled()
   await page.getByRole('button', { name: 'Относительно водителя', exact: true }).click()
@@ -193,6 +196,27 @@ test('lesson practice and subject test persist within an open subscription', asy
     await expect(page.locator('.capsule-primary')).toBeDisabled()
     await page.getByRole('button', { name: ['Покоится', 'Движется', 'От тела отсчёта'][index], exact: true }).click()
     await expect(page.locator('.walkthrough-feedback')).toContainText(step)
+  }
+  for (const [caseIndex, example] of additionalExamples[lesson.slug]!.entries()) {
+    await page.getByRole('button', { name: 'Следующая ситуация' }).click()
+    await expect(page.getByRole('heading', { name: example.title })).toBeVisible()
+    await expect(page.locator('.case-notes')).toContainText(example.prompt)
+    for (const [step, task] of example.questions.entries()) {
+      if (step) await page.getByRole('button', { name: 'Следующий шаг решения' }).click()
+      const choices = page.locator('.walkthrough-choices button')
+      if (!caseIndex && !step) {
+        await choices.nth((task.answer + 1) % task.options.length).click()
+        await expect(page.locator('.walkthrough-feedback')).toContainText(task.hint)
+      }
+      await expect(page.locator('.capsule-primary')).toBeDisabled()
+      await choices.nth(task.answer).click()
+      await expect(page.locator('.case-notes')).toContainText(example.steps[step]!)
+      if (!caseIndex && step === 1) {
+        await page.reload()
+        await expect(page.locator('.case-notes .recorded')).toHaveCount(2)
+        await page.getByRole('button', { name: 'Назад', exact: true }).click()
+      }
+    }
   }
   await page.getByRole('button', { name: 'Дальше', exact: true }).click()
   await expect(page.getByRole('button', { name: 'К задачам' })).toBeDisabled()
@@ -641,6 +665,8 @@ test('the capsule keeps the running model to the left of one explanation at a ti
   await continueExplanation.click()
   await expect(page.getByRole('heading', { name: 'Смотрим с тротуара' })).toBeVisible()
   await expect(page.locator('.lesson-lab-readout')).toContainText('относительно улицы')
+  await continueExplanation.click()
+  await continueExplanation.click()
   await expect(page.getByRole('button', { name: 'К прогнозу' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Определение и примеры' }).click()
   await expect(page.getByRole('dialog', { name: 'Определение и примеры' })).toBeVisible()
@@ -649,7 +675,7 @@ test('the capsule keeps the running model to the left of one explanation at a ti
 
   await page.setViewportSize({ width: 2250, height: 900 })
   const frame = page.locator('.capsule-workspace.capsule-frame')
-  await expect(frame.getByRole('heading', { name: 'Смотрим с тротуара' })).toBeVisible()
+  await expect(frame.getByRole('heading', { name: 'Можно ли двигаться и вернуться в начало?' })).toBeVisible()
   await expect(frame.locator('.lesson-model canvas')).toBeVisible()
   const readFrame = () => frame.evaluate((element) => {
     function bounds(target: Element) {
@@ -821,6 +847,7 @@ test('every capsule stage keeps its actions inside the viewport on desktop and m
         ...(guide?.illustration ? ['model'] : []),
         ...(guide?.formulaLab ? ['formula'] : []),
         'example',
+        ...(guide?.additionalExamples ?? []).map((_, i) => `example-${i + 2}`),
         ...(guide ? ['reflection'] : []),
         ...(lesson.questions.length ? ['practice'] : [])
       ]

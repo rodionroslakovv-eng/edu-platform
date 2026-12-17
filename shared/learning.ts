@@ -39,7 +39,20 @@ export interface Lesson {
   questions: Question[]
 }
 
+export interface WalkthroughQuestion {
+  question: string
+  options: [string, string, string]
+  answer: 0 | 1 | 2
+  hint: string
+}
+
+export type AdditionalExample = Lesson['example'] & {
+  title: string
+  questions: WalkthroughQuestion[]
+}
+
 export interface LessonGuide {
+  additionalExamples?: AdditionalExample[]
   trap: string
   correction: string
   prompt: string

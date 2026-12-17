@@ -16,6 +16,10 @@ useSeoMeta({ title: 'Тесты' })
 <template>
   <div class="page-container studio-flow studio-flow-cabinet">
     <header class="studio-flow-heading">
+      <SubjectSketch
+        name="geometry-alt"
+        class="flow-sketch"
+      />
       <p class="studio-flow-kicker">
         <UIcon name="i-lucide-clipboard-check" /> Проверка знаний
       </p>

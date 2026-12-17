@@ -13,6 +13,7 @@ const capsuleSchema = z.object({
   stage: z.string(),
   prediction: z.number().int().nonnegative().optional(),
   formulaSolved: z.boolean().optional(),
+  solvedExamples: z.record(z.string(), z.number().int().nonnegative()).optional(),
   solvedSteps: z.number().int().nonnegative().optional(),
   practice: practiceSchema.optional()
 })
@@ -91,9 +92,14 @@ export function useFemoActivity() {
     })
   }
 
-  function saveWalkthroughStep(path: string, step: number) {
+  function saveWalkthroughStep(path: string, stage: string, step: number) {
     update((draft) => {
-      draft.capsules[path] = { ...draft.capsules[path], stage: 'example', solvedSteps: step }
+      const previous = draft.capsules[path]
+      draft.capsules[path] = {
+        ...previous,
+        stage,
+        solvedExamples: { ...previous?.solvedExamples, [stage]: step }
+      }
     })
   }
 

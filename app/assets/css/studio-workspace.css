@@ -150,13 +150,32 @@
 .study-trainer-checkpoints li[aria-current='step'] { background: #fffdfa; color: var(--study-ink); }
 .study-trainer-checkpoints .iconify { flex: none; color: var(--subject); font-size: 16px; }
 
-.workspace-main .studio-flow-cabinet:not([data-mode]) > .studio-flow-heading {
-  padding: clamp(18px, 3.3vw, 38px);
+.study-shell .workspace-main > :is(.study-home, .path-atlas, .study-trainer, .studio-support, .studio-flow-cabinet) {
+  padding-top: clamp(18px, 2.6vw, 36px);
+  --study-page-gap: clamp(16px, 2vw, 26px);
+}
+.workspace-main .study-home-heading h1 { font-size: clamp(32px, 3.6vw, 50px); letter-spacing: -.042em; }
+.study-shell .side-nav a.nav-active:not(.studio-rail-diagnostic) .iconify { color: var(--workspace-accent); }
+.study-shell .side-nav a:not(.studio-rail-diagnostic):hover {
+  color: var(--workspace-accent);
+  background: color-mix(in srgb, var(--workspace-tint) 68%, white);
+}
+.study-shell .side-label { font-size: 11px; letter-spacing: .09em; }
+.study-shell .side-progress progress::-webkit-progress-value { background: var(--workspace-accent); }
+.study-shell .side-progress progress::-moz-progress-bar { background: var(--workspace-accent); }
+.study-shell :is(a, button, select, input):focus-visible {
+  outline: 3px solid #447cc2;
+  outline-offset: 3px;
+}
+.workspace-main .studio-flow-cabinet:is(:not([data-mode]), [data-mode="intro"]) > .studio-flow-heading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(18px, 2.55vw, 34px);
   border: 1px solid color-mix(in srgb, var(--workspace-accent) 21%, #ebe3d9);
   border-radius: 23px;
   background:
     linear-gradient(105deg, #fffaf3 12%, transparent 88%),
-    radial-gradient(circle at 89% 50%, transparent 0 48px, #79689f25 49px 50px, transparent 51px 82px, #79689f20 83px 84px, transparent 85px),
     var(--workspace-tint);
 }
 
@@ -178,4 +197,24 @@
   .study-home-overview dd { font-size: 19px; }
   .study-home-overview dt { font-size: 12px; }
   .workspace-main .study-trainer-field { margin-bottom: 11px; }
+}
+
+.flow-sketch {
+  position: absolute;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 86%;
+  width: 22%;
+  color: var(--workspace-accent, #594883);
+  opacity: .56;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (min-width: 960px) {
+  .workspace-main .studio-flow-cabinet > .studio-flow-heading:has(.flow-sketch),
+  .studio-flow-public .studio-flow-heading:has(.flow-sketch) { padding-right: 30%; }
+}
+@media (max-width: 959px) {
+  .flow-sketch { right: 0; opacity: .1; width: 36%; }
 }

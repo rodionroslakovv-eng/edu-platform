@@ -1,4 +1,5 @@
 import type { LearningAccess } from '../../shared/learning'
+import { additionalExamples } from '../data/additional-examples'
 import { courseTests, diagnostic, olympiad } from '../data/assessments'
 import { courses } from '../data/curriculum'
 import { lessonGuides } from '../data/lesson-guides'
@@ -31,6 +32,7 @@ export default defineEventHandler(async (event): Promise<LearningAccess> => {
       .map(([path, guide]) => [path, {
         ...guide,
         explanation: lessonExplanations[path],
+        additionalExamples: additionalExamples[path.slice(path.lastIndexOf('/') + 1)],
         experiment: lessonExperiments[path],
         formulaLab: physicsFormulaLabs[path]
       }])),

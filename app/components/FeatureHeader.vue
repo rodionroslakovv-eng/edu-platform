@@ -49,14 +49,15 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
 <style scoped>
 .studio-feature-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(205px, .64fr);
+  grid-template-columns: minmax(0, 1fr) minmax(165px, .42fr);
   align-items: stretch;
   gap: clamp(11px, 2vw, 24px);
   margin-bottom: clamp(15px, 2.4vw, 30px);
-  padding: 10px;
-  border: 1px solid #e4dbd0;
+  overflow: hidden;
+  box-shadow: 0 6px 24px #26345a08;
+  border: 1px solid color-mix(in srgb, var(--feature-tone) 70%, #afb8c3);
   border-radius: 25px;
-  background: linear-gradient(116deg, #fffaf2 40%, var(--feature-tone));
+  background: linear-gradient(106deg, #fffdf9 20%, var(--feature-tone) 97%);
   color: #172b42;
 }
 
@@ -65,20 +66,20 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
   align-content: center;
   justify-items: start;
   min-width: 0;
-  padding: clamp(15px, 4vw, 48px);
+  padding: clamp(22px, 2.6vw, 36px);
 }
 
 .studio-feature-copy h1 {
   margin: 0;
-  font-size: clamp(30px, 4.7vw, 68px);
+  font-size: clamp(30px, 3.45vw, 48px);
   font-weight: 850;
-  line-height: .99;
-  letter-spacing: -.063em;
+  line-height: 1.12;
+  letter-spacing: -.042em;
   text-wrap: balance;
 }
 
 .studio-feature-copy p {
-  max-width: 37ch;
+  max-width: 52ch;
   margin: 12px 0 0;
   color: #4a586a;
   font-size: clamp(13px, 1.25vw, 17px);
@@ -107,41 +108,30 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
   position: relative;
   display: grid;
   min-width: 0;
-  min-height: clamp(151px, 17vw, 237px);
+  min-height: clamp(134px, 12vw, 172px);
   overflow: hidden;
   isolation: isolate;
   place-items: center;
-  border: 1px solid #1d3a4e;
-  border-radius: 17px;
-  background:
-    radial-gradient(ellipse at 68% 28%, #244e60 0, transparent 64%),
-    linear-gradient(90deg, #afccd019 1px, transparent 1px),
-    linear-gradient(#afccd019 1px, transparent 1px),
-    #142c40;
-  background-position: center;
-  background-size: auto, 21px 21px, 21px 21px, auto;
+  background: radial-gradient(circle, #1d34452a 1px, transparent 1.3px) center / 18px 18px;
+  mask-image: linear-gradient(to right, transparent, #000 22%);
   color: var(--feature-accent);
 }
 
 .studio-feature-art::after {
   position: absolute;
   z-index: -1;
-  inset: 10px;
-  border-radius: 11px;
-  background:
-    linear-gradient(currentColor, currentColor) left 0 top 0 / 12px 1px,
-    linear-gradient(currentColor, currentColor) left 0 top 0 / 1px 12px,
-    linear-gradient(currentColor, currentColor) right 0 bottom 0 / 12px 1px,
-    linear-gradient(currentColor, currentColor) right 0 bottom 0 / 1px 12px;
-  background-repeat: no-repeat;
-  opacity: .64;
+  width: 77%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffffb8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px #ffffff33, 0 0 0 65px #ffffff25;
   content: "";
 }
 
 .studio-feature-instrument {
   position: relative;
   display: grid;
-  width: clamp(100px, 11vw, 153px);
+  width: clamp(88px, 8.5vw, 122px);
   aspect-ratio: 1;
   isolation: isolate;
   place-items: center;
@@ -155,14 +145,14 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
 
 .studio-feature-art-orbit .studio-feature-instrument::before {
   inset: -15% -17%;
-  border: 1px dashed color-mix(in srgb, currentColor 57%, transparent);
+  border: 1px dashed #4665797a;
   border-radius: 50%;
   transform: rotate(-19deg) scaleY(.67);
 }
 
 .studio-feature-art-orbit .studio-feature-instrument::after {
   inset: -7%;
-  border: 1px solid color-mix(in srgb, currentColor 62%, transparent);
+  border: 1px solid #4665797a;
   border-radius: 50%;
   transform: rotate(38deg) scaleY(.83);
 }
@@ -189,6 +179,7 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
     linear-gradient(to top, currentColor 70%, transparent 70%) 61% bottom / 14% 75%,
     linear-gradient(to top, currentColor 100%, transparent 100%) 86% bottom / 14% 75%;
   background-repeat: no-repeat;
+  color: #30596a;
   opacity: .35;
 }
 
@@ -203,7 +194,7 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
   display: grid;
   place-items: center;
   border: 1px solid color-mix(in srgb, currentColor 76%, transparent);
-  box-shadow: 0 6px 30px #06132287;
+  box-shadow: 0 9px 16px #16294324;
 }
 
 .studio-feature-chip {
@@ -211,7 +202,7 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
   aspect-ratio: 1;
   border-radius: 23%;
   background: linear-gradient(165deg, #2a5064, #162f44);
-  font-size: clamp(31px, 4vw, 57px);
+  font-size: clamp(30px, 3vw, 46px);
   transform: rotate(-9deg);
 }
 
@@ -247,11 +238,11 @@ const instrument = computed(() => instruments[props.icon] ?? instruments['i-luci
   }
 
   .studio-feature-copy h1 { font-size: clamp(23px, 6.8vw, 37px); line-height: 1.06; }
-  .studio-feature-copy p { margin-top: 8px; font-size: 12px; }
+  .studio-feature-copy p { margin-top: 8px; font-size: 14px; }
   .studio-feature-actions { margin-top: 11px; }
-  .studio-feature-actions :deep(.button) { min-height: 33px; padding: 6px 8px; font-size: 11px; }
+  .studio-feature-actions :deep(.button) { min-height: 40px; padding: 7px 10px; font-size: 13px; }
   .studio-feature-art { position: absolute; inset: 6px 6px 6px auto; width: 73px; min-height: 0; border-radius: 13px; }
-  .studio-feature-art::after { inset: 7px; }
+  .studio-feature-art { mask-image: none; background: none; }
   .studio-feature-instrument { width: 60px; }
   .studio-feature-chip { font-size: 22px; }
   .studio-feature-companion { right: 0; font-size: 12px; }

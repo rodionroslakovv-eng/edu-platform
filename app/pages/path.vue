@@ -154,7 +154,10 @@ if (linkedCourse) await navigateTo(`/subjects/${linkedCourse.slug}`, { replace: 
               aria-hidden="true"
             >
               <span class="atlas-subject-icon"><UIcon :name="course.icon" /></span>
-              <span class="atlas-subject-mark">{{ course.mark }}</span>
+              <SubjectSketch
+                class="atlas-subject-mark"
+                :name="course.slug"
+              />
             </div>
             <div class="atlas-subject-main">
               <div class="atlas-subject-title">
@@ -236,9 +239,9 @@ if (linkedCourse) await navigateTo(`/subjects/${linkedCourse.slug}`, { replace: 
 
 .atlas-heading h1 {
   color: #172641;
-  font-size: clamp(38px, 5.6vw, 73px);
+  font-size: clamp(34px, 3.6vw, 50px);
   font-weight: 850;
-  letter-spacing: -.07em;
+  letter-spacing: -.04em;
   line-height: 1.02;
 }
 
@@ -408,10 +411,10 @@ if (linkedCourse) await navigateTo(`/subjects/${linkedCourse.slug}`, { replace: 
 }
 
 .atlas-subject-mark {
-  color: color-mix(in srgb, var(--atlas-accent) 58%, var(--atlas-tint));
-  font: 700 clamp(21px, 3vw, 35px)/1 ui-monospace, monospace;
-  letter-spacing: -.045em;
-  white-space: nowrap;
+  width: 82px;
+  height: 82px;
+  margin-block: -7px;
+  opacity: .68;
 }
 
 .atlas-subject-main { padding: 15px 16px 12px; }
