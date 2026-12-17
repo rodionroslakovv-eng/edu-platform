@@ -45,7 +45,7 @@ useSeoMeta({ title: 'Повторение' })
       </div>
       <img
         class="review-fox"
-        src="/images/femi-thumb.webp"
+        src="/images/femo-thumb.webp"
         width="370"
         height="400"
         alt=""

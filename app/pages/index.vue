@@ -29,8 +29,8 @@ const questions = [
     >
       <div class="mascot">
         <img
-          src="/images/femi-thumb.webp"
-          alt="Лисёнок Феми"
+          src="/images/femo-thumb.webp"
+          alt="Лисёнок Фемо"
           width="370"
           height="400"
           fetchpriority="high"

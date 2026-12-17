@@ -38,7 +38,7 @@ async function solveFormula(page: Page, path: string) {
 test('public homepage opens before the cabinet and mini-games are absent', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Пойми, как устроен мир вокруг')
-  await expect(page.getByRole('img', { name: 'Лисёнок Феми' })).toHaveAttribute('src', '/images/femi-thumb.webp')
+  await expect(page.getByRole('img', { name: 'Лисёнок Фемо' })).toHaveAttribute('src', '/images/femo-thumb.webp')
   await expect(page.getByRole('img', { name: /Лабораторная колба/ })).toBeVisible()
   await expect.poll(() => page.locator('.science-art').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toHaveCount(0)
