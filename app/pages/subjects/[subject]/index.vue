@@ -74,12 +74,17 @@ const visibleCapsules = computed(() => sectionPages.value[activePage.value]?.blo
 const visiblePaths = computed(() => visibleCapsules.value.map(entry => entry.path))
 const resumePosition = computed(() => visibleCapsules.value.findIndex(entry => entry.path === resume.value?.path))
 const hasNextPage = computed(() => activePage.value + 1 < pageCount.value)
+const previousSection = computed(() => sections.value[activeSectionIndex.value - 1])
 const nextSection = computed(() => sections.value[activeSectionIndex.value + 1])
 const routeHeading = useTemplateRef<HTMLElement>('route-heading')
 const subjectHeading = useTemplateRef<HTMLElement>('subject-heading')
 const chapter = useTemplateRef<HTMLElement>('chapter')
 const mapTrigger = useTemplateRef<HTMLButtonElement>('map-trigger')
 const routeMap = useTemplateRef<InstanceType<typeof SubjectRouteMap>>('route-map')
+const navigationReady = ref(false)
+onMounted(() => {
+  navigationReady.value = true
+})
 const mapExpanded = ref(false)
 let headingMotion: Animation | undefined
 let chapterMotion: Animation | undefined
@@ -105,9 +110,16 @@ async function returnToCurrent() {
   routeMap.value?.alignCurrent(true)
 }
 
-function continueRoute() {
-  if (hasNextPage.value) chosenPage.value = activePage.value + 1
-  else if (nextSection.value) openSection(activeSectionIndex.value + 1)
+function moveAlongRoute(direction: -1 | 1) {
+  const page = activePage.value + direction
+  if (page >= 0 && page < pageCount.value) {
+    chosenPage.value = page
+  } else {
+    const section = activeSectionIndex.value + direction
+    if (!sections.value[section]) return
+    chosenSection.value = section
+    chosenPage.value = direction === 1 ? 0 : pageCount.value - 1
+  }
   void focusRoute()
 }
 
@@ -330,14 +342,29 @@ useSeoMeta({ title: course.title, description: course.description })
           @expanded="setMapExpanded"
         />
         <footer
-          v-if="!mapExpanded && (hasNextPage || nextSection)"
+          v-if="!mapExpanded && (activePage > 0 || previousSection || hasNextPage || nextSection)"
           class="learning-program-continuation"
         >
           <button
+            v-if="activePage > 0 || previousSection"
             type="button"
-            @click="continueRoute"
+            class="route-back"
+            :disabled="!navigationReady"
+            @click="moveAlongRoute(-1)"
           >
-            {{ hasNextPage ? 'Дальше по маршруту' : nextSection?.topic }}
+            <UIcon name="i-lucide-arrow-left" />
+            <span class="route-destination">{{ activePage > 0 ? 'Назад по маршруту' : previousSection?.topic }}</span>
+            <span class="route-direction">Назад</span>
+          </button>
+          <button
+            v-if="hasNextPage || nextSection"
+            type="button"
+            class="route-forward"
+            :disabled="!navigationReady"
+            @click="moveAlongRoute(1)"
+          >
+            <span class="route-destination">{{ hasNextPage ? 'Дальше по маршруту' : nextSection?.topic }}</span>
+            <span class="route-direction">Дальше</span>
             <UIcon name="i-lucide-arrow-right" />
           </button>
         </footer>

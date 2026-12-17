@@ -264,6 +264,19 @@ test('study plan opens the program of each enrolled subject at 320px', async ({ 
     await expect(openLesson).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     if (course.slug === 'physics') {
+      const footer = page.locator('.learning-program-continuation')
+      const back = footer.getByRole('button', { name: 'Назад' })
+      const forward = footer.getByRole('button', { name: 'Дальше' })
+      await expect(back).toHaveCount(0)
+      for (const topic of ['Масса и силы', 'Давление', 'Работа и энергия']) {
+        await forward.click()
+        await expect(page.locator('#chapter-heading')).toHaveText(topic)
+      }
+      await expect(forward).toHaveCount(0)
+      for (const topic of ['Давление', 'Масса и силы', 'Механика']) {
+        await back.click()
+        await expect(page.locator('#chapter-heading')).toHaveText(topic)
+      }
       const search = page.getByRole('dialog', { name: 'Найти урок' })
       await page.getByRole('button', { name: 'Найти урок' }).click()
       await expect(search).toBeVisible()
@@ -405,6 +418,13 @@ test('a long subject opens at the saved position and pages through one section a
   await expect(page.getByRole('heading', { name: 'Третий раздел', exact: true })).toBeVisible()
   await expect(visible).toHaveAttribute('start', '41')
   await expect(visible.getByRole('link', { name: /Проверочная капсула 41/ })).toBeVisible()
+  await page.locator('.route-back').click()
+  await expect(visible).toHaveAttribute('start', '37')
+  await page.locator('.route-back').click()
+  await expect(visible).toHaveAttribute('start', '29')
+  await page.locator('.route-forward').click()
+  await page.locator('.route-forward').click()
+  await expect(visible).toHaveAttribute('start', '41')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 
   await page.setViewportSize({ width: 1440, height: 860 })

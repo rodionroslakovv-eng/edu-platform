@@ -436,7 +436,7 @@
 
 .learning-program-continuation {
   display: flex;
-  justify-content: flex-end;
+  gap: 8px;
   padding: 4px clamp(10px, 2vw, 24px);
   border-top: 1px solid color-mix(in srgb, var(--path-accent) 11%, #eeeae3);
 }
@@ -456,6 +456,12 @@
 }
 
 .learning-program-continuation button:hover { background: var(--path-tint); }
+.learning-program-continuation .route-forward { margin-left: auto; }
+.learning-program-continuation .route-direction { display: none; }
+@media (max-width: 760px) {
+  .learning-program-continuation .route-direction { display: inline; }
+  .learning-program-continuation .route-destination { display: none; }
+}
 .learning-program-continuation .iconify { flex: none; }
 .learning-program-empty { margin-top: 20px; color: var(--studio-muted); }
 
