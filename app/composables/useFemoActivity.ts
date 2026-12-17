@@ -13,6 +13,7 @@ const capsuleSchema = z.object({
   stage: z.string(),
   prediction: z.number().int().nonnegative().optional(),
   formulaSolved: z.boolean().optional(),
+  solvedSteps: z.number().int().nonnegative().optional(),
   practice: practiceSchema.optional()
 })
 
@@ -90,6 +91,12 @@ export function useFemoActivity() {
     })
   }
 
+  function saveWalkthroughStep(path: string, step: number) {
+    update((draft) => {
+      draft.capsules[path] = { ...draft.capsules[path], stage: 'example', solvedSteps: step }
+    })
+  }
+
   function solveCapsuleFormula(path: string) {
     update((draft) => {
       draft.capsules[path] = { ...draft.capsules[path], stage: 'formula', formulaSolved: true }
@@ -131,5 +138,5 @@ export function useFemoActivity() {
     return Object.values(activity.value.completionDates).filter(date => date >= monday.getTime()).length
   })
 
-  return { activity, ready, restore, activityKey, recordLesson, saveCapsuleStage, saveCapsulePractice, saveCapsulePrediction, solveCapsuleFormula, recordAssessment, setGoal, setName, setPlan, lessonsThisWeek }
+  return { activity, ready, restore, activityKey, recordLesson, saveCapsuleStage, saveCapsulePractice, saveCapsulePrediction, saveWalkthroughStep, solveCapsuleFormula, recordAssessment, setGoal, setName, setPlan, lessonsThisWeek }
 }

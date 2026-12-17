@@ -229,29 +229,62 @@
     linear-gradient(155deg, #fff, var(--capsule-tint));
 }
 
-.capsule-progress { margin-bottom: 12px; }
-.capsule-progress-meta {
+.capsule-subject-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  padding-left: 16px;
+  border-left: 1px solid #ffffff47;
+  color: #e4ebff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.capsule-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 22px);
+  margin-bottom: 12px;
+  list-style: none;
+}
+.capsule-progress li {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  margin-bottom: 9px;
-  color: #4b5870;
-  font-size: clamp(12px, 2vw, 14px);
-  font-weight: 780;
+  gap: 9px;
+  padding-bottom: 11px;
+  color: #657084;
+  font-size: 14px;
+  font-weight: 800;
 }
-.capsule-progress-meta > :last-child { flex: none; }
-.capsule-subject-label { display: inline-flex; align-items: center; gap: 5px; color: var(--capsule-accent); }
-.capsule-subject-label > span { color: #596781; font-weight: 700; }
-.capsule-track { display: flex; gap: 5px; list-style: none; }
-.capsule-track li {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--capsule-accent) 16%, #fff);
+.capsule-progress li::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--capsule-accent) var(--progress), #16264414 var(--progress));
+  content: "";
 }
-.capsule-track li[data-done="true"] { background: color-mix(in srgb, var(--capsule-accent) 63%, #fff); }
-.capsule-track li[aria-current="step"] { background: var(--capsule-accent); }
+.capsule-block-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 9px;
+  background: #1626440c;
+  font-size: 16px;
+}
+.capsule-block-number { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
+.capsule-progress li:is([aria-current], [data-done="true"]) { color: var(--capsule-accent); }
+.capsule-progress [aria-current] .capsule-block-icon { background: var(--capsule-accent); color: #fff; }
+.capsule-progress [data-done="true"] .capsule-block-icon { background: var(--capsule-tint); }
+.capsule-block-short { display: none; }
+@media (max-width: 760px) {
+  .capsule-block-short { display: inline; }
+  .capsule-block-name, .capsule-block-number, .capsule-subject-label { display: none; }
+  .capsule-progress li { gap: 4px; font-size: 12px; }
+  .capsule-block-icon { width: 21px; height: 21px; font-size: 13px; border-radius: 7px; }
+}
 
 .capsule-sheet {
   display: grid;
@@ -604,7 +637,34 @@
 .capsule-question .study-practice-option { min-height: 52px; padding: 10px 13px; font-size: 15px; }
 .capsule-question .study-practice-options { margin-top: 4px; }
 .capsule-question .study-practice-feedback { font-size: 15px; }
-.capsule-result { justify-items: start; }
+.capsule-result {
+  align-content: safe center;
+  justify-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0, var(--capsule-tint), transparent 68%);
+}
+.capsule-result .capsule-rule, .capsule-result-note { max-width: 58ch; }
+.capsule-sheet[data-kind="example"] { padding-block: 10px; gap: 7px; }
+.capsule-sheet[data-kind="example"] h1 { font-size: clamp(21px, 3.8dvh, 28px); }
+.capsule-sheet[data-kind="forecast"] { align-content: safe center; }
+.capsule-sheet[data-kind="forecast"] h1 { font-size: clamp(21px, 3.8dvh, 34px); }
+.capsule-prediction .lesson-transfer-options { display: grid; width: 100%; gap: 8px; }
+.capsule-prediction .lesson-transfer-options button { justify-content: start; font-size: 15px; }
+.capsule-prediction .lesson-transfer-options button::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--lesson-border);
+  background: #fff;
+}
+.capsule-prediction .lesson-transfer-options button[aria-pressed="true"]::before { border: 5px solid var(--capsule-accent); }
+@media (max-width: 760px) {
+  .capsule-sheet[data-kind="forecast"] h1 { font-size: 20px; }
+  .capsule-sheet .capsule-prediction { padding: 7px; }
+  .capsule-prediction .lesson-transfer-options button { font-size: 13px; }
+}
 .capsule-result-icon {
   display: grid;
   width: 58px;
@@ -636,6 +696,7 @@
     grid-template: 'sheet' minmax(0, 1fr) 'model' minmax(0, .7fr) 'actions' auto / minmax(0, 1fr);
   }
   .capsule-workspace-with-model:has(.lesson-model-settings[open]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
+  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]) { grid-template-rows: minmax(0, 1fr) minmax(0, .5fr) auto; }
   .capsule-main-formula .capsule-workspace-with-model { grid-template: 'sheet' minmax(0, 1fr) 'actions' auto / minmax(0, 1fr); }
   .capsule-main-formula .capsule-model-pane { display: none; }
   .capsule-sheet { padding: 10px 12px; border-radius: 12px; }

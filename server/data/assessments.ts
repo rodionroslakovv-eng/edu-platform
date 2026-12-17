@@ -1,13 +1,15 @@
 import type { Assessment } from '../../shared/learning'
 import { catalog, courses } from './curriculum'
 
+// Keep the original two questions per lesson in the subject test so stored
+// attempts still refer to the same questions in the same order.
 export const courseTests: Assessment[] = courses.map(course => ({
   id: course.slug,
   title: course.title,
   description: 'Проверь себя по темам, которые есть в каталоге.',
   icon: course.icon,
   questions: catalog.filter(entry => entry.course === course)
-    .flatMap(entry => entry.lesson.questions.map(question => ({ ...question, path: entry.path })))
+    .flatMap(entry => entry.lesson.questions.slice(0, 2).map(question => ({ ...question, path: entry.path })))
 }))
 
 export const diagnostic: Assessment = {

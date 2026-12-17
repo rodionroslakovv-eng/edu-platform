@@ -12,7 +12,7 @@ const lesson = course?.lessons.find(entry => entry.slug === route.params.lesson)
 if (!course || !lesson) throw createError({ statusCode: 404, statusMessage: 'Урок не найден', fatal: true })
 
 const { complete } = useLearningProgress()
-const { activity, ready, saveCapsuleStage, saveCapsulePractice, saveCapsulePrediction, solveCapsuleFormula } = useFemoActivity()
+const { activity, ready, saveCapsuleStage, saveCapsulePractice, saveCapsulePrediction, saveWalkthroughStep, solveCapsuleFormula } = useFemoActivity()
 const path = lessonPath(course, lesson)
 const guide = access.value?.guides[path]
 const illustration = guide?.illustration
@@ -49,6 +49,11 @@ const stages: Stage[] = [
 
 const index = ref(0)
 const revealed = ref(1)
+const solvedSteps = computed(() => Math.min(example.steps.length, activity.value.capsules[path]?.solvedSteps ?? 0))
+const transferSolved = ref(false)
+function onAnswered(solved: boolean) {
+  if (solved && revealed.value > solvedSteps.value) saveWalkthroughStep(path, revealed.value)
+}
 const prediction = computed(() => {
   const answer = activity.value.capsules[path]?.prediction
   return answer !== undefined && experiment?.prediction.options[answer] !== undefined ? answer : null
@@ -76,7 +81,23 @@ const previewVariant = computed(() => {
   const variants = illustration.variants.length
   return variants > 2 ? Math.min(stage.value.point, variants - 1) : Number(variants > 1 && lastOpening.value)
 })
-const showIllustration = Boolean(illustration)
+const showIllustration = computed(() => Boolean(illustration) && stage.value.kind !== 'practice' && !finished.value)
+const blocks = [
+  { name: 'Объяснение', short: 'Теория', icon: 'i-lucide-book-open' },
+  { name: 'Разбор ситуаций', short: 'Разбор', icon: 'i-lucide-scan-line' },
+  { name: 'Реши сам', short: 'Реши сам', icon: 'i-lucide-pencil-line' }
+]
+const blockIndex = computed(() => stage.value.kind === 'opening' ? 0 : stage.value.kind === 'practice' || finished.value ? 2 : 1)
+const blockProgress = computed(() => {
+  if (finished.value) return 1
+  if (blockIndex.value === 0) return (index.value + 1) / openingSteps.length
+  if (blockIndex.value === 2) return ((activity.value.capsules[path]?.practice?.index ?? 0) + 1) / lesson.questions.length
+  const offset = stage.value.kind === 'example' ? revealed.value / example.steps.length : 1
+  return (index.value - openingSteps.length + offset) / (stages.length - openingSteps.length - 1)
+})
+watch(index, () => {
+  transferSolved.value = false
+})
 const modelMode = computed(() => {
   switch (stage.value.kind) {
     case 'opening': return 'intro'
@@ -91,6 +112,8 @@ const canAdvance = computed(() => {
   if (!canUseCapsule.value) return false
   if (stage.value.kind === 'forecast') return prediction.value !== null
   if (stage.value.kind === 'formula') return formulaSolved.value
+  if (stage.value.kind === 'example') return revealed.value <= solvedSteps.value
+  if (stage.value.kind === 'reflection' && experiment) return transferSolved.value
   return true
 })
 const action = computed(() => {
@@ -112,6 +135,7 @@ function openSavedStage() {
   const hashIndex = stages.findIndex(item => `#${item.id}` === hash)
   const savedIndex = stages.findIndex(item => item.id === activity.value.capsules[path]?.stage)
   index.value = Math.max(0, hashIndex >= 0 ? hashIndex : savedIndex)
+  if (stage.value.kind === 'example') revealed.value = Math.min(solvedSteps.value + 1, example.steps.length)
 }
 
 onMounted(() => {
@@ -187,9 +211,10 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
     <header class="capsule-top">
       <div class="capsule-top-inner">
         <AppLogo />
+        <span class="capsule-subject-label"><UIcon :name="course.icon" /> {{ course.title }} · Капсула {{ lessonIndex + 1 }}</span>
         <div class="capsule-top-tools">
           <button
-            v-if="formulaLab"
+            v-if="formulaLab && stage.kind !== 'practice' && !finished"
             type="button"
             class="capsule-exit capsule-formula-open"
             aria-label="Формулы"
@@ -213,25 +238,25 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
       class="capsule-main"
       :class="{ 'capsule-main-formula': stage.kind === 'formula' }"
     >
-      <div class="capsule-progress">
-        <div class="capsule-progress-meta">
-          <span class="capsule-subject-label"><UIcon :name="course.icon" /> {{ course.title }} <span>· Капсула {{ lessonIndex + 1 }}</span></span>
-          <span>{{ finished ? 'Капсула пройдена' : `Шаг ${index + 1} из ${stages.length}` }}</span>
-        </div>
-        <ol
-          class="capsule-track"
-          aria-label="Этапы капсулы"
+      <ol
+        class="capsule-progress"
+        aria-label="Блоки капсулы"
+      >
+        <li
+          v-for="(block, i) in blocks"
+          :key="block.name"
+          :aria-current="!finished && blockIndex === i ? 'step' : undefined"
+          :data-done="finished || i < blockIndex"
+          :style="{ '--progress': (finished || i < blockIndex ? 100 : i === blockIndex ? blockProgress * 100 : 0) + '%' }"
         >
-          <li
-            v-for="(item, stepIndex) in stages"
-            :key="item.id"
-            :aria-current="!finished && stepIndex === index ? 'step' : undefined"
-            :data-done="finished || stepIndex < index"
-          >
-            <span class="sr-only">{{ item.label }}</span>
-          </li>
-        </ol>
-      </div>
+          <span class="capsule-block-icon">
+            <UIcon :name="finished || i < blockIndex ? 'i-lucide-check' : block.icon" />
+          </span>
+          <span class="capsule-block-name">{{ block.name }}</span>
+          <span class="capsule-block-short">{{ block.short }}</span>
+          <span class="capsule-block-number">0{{ i + 1 }}</span>
+        </li>
+      </ol>
 
       <div
         class="capsule-workspace capsule-frame"
@@ -426,6 +451,8 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
                 <LessonWalkthrough
                   :example="example"
                   :revealed="revealed"
+                  :solved-steps="solvedSteps"
+                  @answered="onAnswered"
                 />
               </template>
               <template v-else-if="stage.kind === 'reflection' && guide">
@@ -438,6 +465,7 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
                 <LessonTransfer
                   v-if="experiment"
                   :task="experiment.transfer"
+                  @solved="transferSolved = $event"
                 />
                 <p
                   v-else

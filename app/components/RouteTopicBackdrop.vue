@@ -16,7 +16,7 @@ const motifsBySubject: Record<SubjectSlug, TopicMotifs> = {
   algebra: { icons: ['i-lucide-superscript', 'i-lucide-calculator', 'i-lucide-sigma'], mark: 'aᵐ · aⁿ' },
   geometry: { icons: ['i-lucide-drafting-compass', 'i-lucide-triangle-right', 'i-lucide-ruler'], mark: '∠ AOB' },
   chemistry: { icons: ['i-lucide-flask-conical', 'i-lucide-blend', 'i-lucide-droplet'], mark: 'H₂O + NaCl' },
-  biology: { icons: ['i-lucide-leaf', 'i-lucide-fish', 'i-lucide-network'], mark: 'CO₂ + H₂O' }
+  biology: { icons: ['i-lucide-leaf', 'i-lucide-sprout', 'i-lucide-network'], mark: 'CO₂ + H₂O' }
 }
 
 const particles: TopicMotifs = {

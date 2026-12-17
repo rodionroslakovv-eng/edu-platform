@@ -2,6 +2,7 @@
 import type { LessonExperiment } from '#shared/learning'
 
 const props = defineProps<{ task: LessonExperiment['transfer'] }>()
+const emit = defineEmits<{ solved: [value: boolean] }>()
 const fieldPrefix = useId()
 const number = ref('')
 const order = ref<number[]>([])
@@ -24,6 +25,8 @@ const correct = computed(() => {
   if (exercise.kind === 'sequence') return exercise.answer.every((item, index) => order.value[index] === item)
   return exercise.items.every((item, index) => groups.value[index] === item.group)
 })
+
+watch(() => checked.value && correct.value, value => emit('solved', value))
 
 watch([number, order, groups], () => {
   checked.value = false

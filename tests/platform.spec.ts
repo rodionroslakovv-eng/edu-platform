@@ -190,9 +190,16 @@ test('lesson practice and subject test persist within an open subscription', asy
   await expect(page.getByRole('heading', { name: 'Как решить задачу?' })).toBeVisible()
   for (const [index, step] of lesson.example.steps.entries()) {
     if (index) await page.getByRole('button', { name: 'Следующий шаг решения' }).click()
-    await expect(page.getByText(step, { exact: true })).toBeVisible()
+    await expect(page.locator('.capsule-primary')).toBeDisabled()
+    await page.getByRole('button', { name: ['Покоится', 'Движется', 'От тела отсчёта'][index], exact: true }).click()
+    await expect(page.locator('.walkthrough-feedback')).toContainText(step)
   }
   await page.getByRole('button', { name: 'Дальше', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'К задачам' })).toBeDisabled()
+  await page.getByLabel('Сиденье', { exact: true }).selectOption('0')
+  await page.getByLabel('Остановка на улице').selectOption('1')
+  await page.getByLabel('Пассажир на соседнем сиденье').selectOption('0')
+  await page.getByRole('button', { name: 'Проверить себя' }).click()
   await page.getByText('Сверить объяснение', { exact: true }).click()
   await page.getByRole('button', { name: 'К задачам' }).click()
   for (const [index, question] of lesson.questions.entries()) {
@@ -475,29 +482,25 @@ test('a long subject opens at the saved position and pages through one section a
   await expect(mapCapsules.first()).toHaveAttribute('href', '/subjects/physics/cap-1')
   await expect(mapCapsules.last()).toHaveAttribute('href', '/subjects/physics/cap-54')
   await expect(map.locator('a[aria-current="step"]')).toHaveAttribute('href', '/subjects/physics/cap-22')
-  const firstBand = await mapCapsules.evaluateAll(links => links.slice(0, 8).map(link => ({
-    x: Number(link.getAttribute('data-x')),
-    y: Number(link.getAttribute('data-y'))
-  })))
-  const firstTurns = firstBand.slice(1).map((point, index) => ({
-    horizontal: point.x - firstBand[index]!.x,
-    vertical: point.y - firstBand[index]!.y
+  const orbit = await mapCapsules.evaluateAll(links => links.map((link) => {
+    const bounds = link.getBoundingClientRect()
+    return { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 }
   }))
-  expect(firstTurns.some(turn => turn.horizontal < -100)).toBe(true)
-  expect(firstTurns.some(turn => turn.horizontal > 100)).toBe(true)
-  expect(firstTurns.some(turn => turn.vertical < -60)).toBe(true)
-  expect(firstTurns.some(turn => turn.vertical > 60)).toBe(true)
-  const expandedPoints = await mapCapsules.evaluateAll((links, paths) => links
-    .filter(link => paths.includes(link.getAttribute('href')))
-    .map(link => ({
-      path: link.getAttribute('href'),
-      x: link.getAttribute('data-x'),
-      y: link.getAttribute('data-y'),
-      left: getComputedStyle(link).left,
-      top: getComputedStyle(link).top
-    })), compactPoints.map(point => point.path))
-  expect(expandedPoints).toEqual(compactPoints)
-
+  const center = {
+    x: orbit.reduce((sum, point) => sum + point.x, 0) / orbit.length,
+    y: orbit.reduce((sum, point) => sum + point.y, 0) / orbit.length
+  }
+  const radii = orbit.map(point => Math.hypot(point.x - center.x, point.y - center.y))
+  expect(Math.min(...radii)).toBeGreaterThan(100)
+  expect(Math.max(...radii) - Math.min(...radii)).toBeLessThan(1)
+  for (const point of orbit) {
+    expect(point.x).toBeGreaterThan(0)
+    expect(point.x).toBeLessThan(1440)
+    expect(point.y).toBeGreaterThan(inlinePlacement.top)
+    expect(point.y).toBeLessThan(860)
+  }
+  await map.getByRole('button', { name: 'К текущей капсуле', exact: true }).click()
+  await expect(map.locator('a[aria-current="step"]')).toBeInViewport()
   const mapArea = map.getByRole('region', { name: 'Область карты', exact: true })
   await expect(mapArea).toBeInViewport({ ratio: 0.99 })
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(860)
@@ -783,7 +786,10 @@ test('every capsule stage keeps its actions inside the viewport on desktop and m
         await page.evaluate((id) => {
           window.location.hash = id
         }, stage)
-        await expect(page.locator('.capsule-track li').nth(index)).toHaveAttribute('aria-current', 'step')
+        await expect(page.locator('#' + stage)).toBeVisible()
+        const block = index < opening.length ? 0 : stage === 'practice' ? 2 : 1
+        await expect(page.locator('.capsule-progress li').nth(block)).toHaveAttribute('aria-current', 'step')
+        if (block === 2) await expect(page.locator('.capsule-model-pane')).toHaveCount(0)
         if (stage === 'forecast') {
           const next = page.getByRole('button', { name: 'К модели' })
           await expect(next).toBeDisabled()
@@ -834,6 +840,8 @@ test('geometry gives a forecast verdict and starts the worked example at the sta
   await expect(angle).toHaveText('95°')
   await page.getByRole('button', { name: 'К разбору' }).click()
   await expect(page.getByText('Шаг 1 из 2', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Следующий шаг решения' })).toBeDisabled()
+  await page.getByRole('button', { name: 'L', exact: true }).click()
   await expect(page.getByText(/Среднюю букву|Читаем среднюю букву/)).toBeVisible()
   await expect(page.locator('.lesson-lab-readout')).toContainText('116°')
   await page.getByRole('button', { name: 'Следующий шаг решения' }).click()

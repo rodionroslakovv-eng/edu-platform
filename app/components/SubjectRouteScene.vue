@@ -21,6 +21,11 @@ const points = computed(() => {
   const paths = new Set(props.paths)
   return props.layout.points.filter(point => paths.has(point.path))
 })
+const hovered = ref<string>()
+const preview = computed(() => points.value.find(point => point.path === hovered.value)
+  ?? points.value.find(point => point.state === 'current') ?? points.value[0])
+const outline = computed(() => points.value.map(point => `${point.x},${point.y}`).join(' '))
+const overview = computed(() => !compact.value && props.scale < 0.68)
 const showsStart = computed(() => points.value[0]?.path === props.layout.points[0]?.path && points.value.length)
 const showsFinish = computed(() => points.value.at(-1)?.path === props.layout.points.at(-1)?.path && points.value.length)
 const worldStyle = computed(() => ({
@@ -28,9 +33,11 @@ const worldStyle = computed(() => ({
   height: `${props.clip.height * props.scale}px`
 }))
 const surfaceStyle = computed(() => ({
-  width: `${props.layout.width}px`,
-  height: `${props.layout.height}px`,
-  transform: `matrix(${props.scale}, 0, 0, ${props.scale}, ${-props.clip.x * props.scale}, ${-props.clip.y * props.scale})`
+  '--pin-size': `${Math.min(176, Math.max(48, 34 / props.scale))}px`,
+  '--pin-font': `${Math.min(70, Math.max(16, 12 / props.scale))}px`,
+  'width': `${props.layout.width}px`,
+  'height': `${props.layout.height}px`,
+  'transform': `matrix(${props.scale}, 0, 0, ${props.scale}, ${-props.clip.x * props.scale}, ${-props.clip.y * props.scale})`
 }))
 
 function position(point: RoutePoint) {
@@ -81,9 +88,11 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
   >
     <div
       class="subject-route-surface"
+      :class="{ constellation: !compact, overview }"
       :style="surfaceStyle"
     >
       <div
+        v-if="compact"
         class="subject-route-decoration-bounds"
         :style="{ left: `${clip.x}px`, top: `${clip.y}px`, width: `${clip.width}px`, height: `${clip.height}px` }"
         aria-hidden="true"
@@ -94,14 +103,50 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
           :topic="topic"
         />
       </div>
+      <template v-else>
+        <svg
+          class="constellation-lines"
+          :viewBox="`0 0 ${layout.width} ${layout.height}`"
+          aria-hidden="true"
+        >
+          <polygon
+            :points="outline"
+            fill="#6ed9ff"
+            fill-opacity=".045"
+            stroke="#90c8ff"
+            stroke-opacity=".48"
+            stroke-dasharray="15 25"
+            stroke-width="8"
+          />
+          <polyline
+            :points="outline"
+            fill="none"
+            stroke="#a6e4ff"
+            stroke-width="9"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div
+          v-if="overview && preview"
+          class="constellation-center"
+          :class="{ 'two-loops': subject === 'algebra' }"
+          aria-hidden="true"
+        >
+          <UIcon name="i-lucide-sparkles" />
+          <small>Капсула {{ preview.number }}</small>
+          <strong>{{ preview.title }}</strong>
+          <span v-if="preview.state === 'placeholder'">В разработке</span>
+        </div>
+      </template>
       <canvas
+        v-if="compact"
         ref="route-canvas"
         :width="layout.width"
         :height="layout.height"
         aria-hidden="true"
       />
       <span
-        v-if="showsStart"
+        v-if="compact && showsStart"
         class="subject-route-endpoint"
         :style="position(layout.start)"
         aria-hidden="true"
@@ -124,6 +169,12 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
             :data-state="point.state"
             :aria-current="point.state === 'current' ? 'step' : undefined"
             class="subject-route-node"
+            :data-section="point.beginsSection"
+            :title="overview ? point.title : undefined"
+            @mouseenter="hovered = point.path"
+            @mouseleave="hovered = undefined"
+            @focus="hovered = point.path"
+            @blur="hovered = undefined"
             @click="emit('lesson', $event)"
           >
             <span
@@ -166,7 +217,7 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
         </li>
       </ol>
       <span
-        v-if="showsFinish"
+        v-if="compact && showsFinish"
         class="subject-route-endpoint"
         :style="position(layout.finish)"
         aria-hidden="true"
@@ -264,5 +315,66 @@ watch(() => [props.layout, props.accent, props.paths], draw, { flush: 'post' })
   font-size: 11px;
   font-weight: 850;
   white-space: nowrap;
+}
+
+.constellation { background: none; }
+.constellation-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 8px #66bbff80);
+}
+.constellation-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: 33%;
+  color: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.constellation-center.two-loops { left: 26%; width: 22%; }
+.constellation-center.two-loops strong { font-size: 65px; }
+.constellation-center.two-loops .iconify { font-size: 100px; }
+.constellation-center .iconify { color: #ffd689; font-size: 142px; }
+.constellation-center small, .constellation-center span { color: #a7e4ff; font-size: 60px; font-weight: 750; }
+.constellation-center strong { font-size: 88px; font-weight: 850; line-height: 1.16; }
+.constellation .subject-route-node {
+  transform: translate(-50%, calc(-.5 * var(--pin-size)));
+}
+.constellation .subject-route-node-pin {
+  width: var(--pin-size);
+  height: var(--pin-size);
+  background: #1d375b;
+  color: #e5f3ff;
+  border: calc(var(--pin-size) * .055) solid #86b5e4;
+  box-shadow: 0 0 0 calc(var(--pin-size) * .11) #122442, 0 0 calc(var(--pin-size) * .5) #74c5ff66;
+  font-size: var(--pin-font);
+}
+.constellation [data-state="placeholder"] .subject-route-node-pin { color: #c8dbf4; border-style: solid; }
+.constellation [data-section="true"] .subject-route-node-pin { border-radius: 28%; border-color: #f6d290; }
+.constellation [data-state="done"] .subject-route-node-pin { background: #94efcc; color: #172f42; }
+.constellation [data-state="review"] .subject-route-node-pin { background: #ffd49b; color: #132846; }
+.constellation :is([data-state="current"], .subject-route-node:hover, .subject-route-node:focus-visible) .subject-route-node-pin {
+  color: #122442;
+  background: #ffdf95;
+  border-color: #fff7de;
+  box-shadow: 0 0 0 calc(var(--pin-size) * .14) #ffc65d4f, 0 0 calc(var(--pin-size) * .8) #ffbb47b0;
+}
+.overview .subject-route-node { width: var(--pin-size); }
+.overview .subject-route-node-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
 }
 </style>
