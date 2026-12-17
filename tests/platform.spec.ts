@@ -47,9 +47,13 @@ test('public homepage opens before the cabinet and mini-games are absent', async
   await page.getByRole('link', { name: 'Попробовать задачу', exact: true }).click()
   await expect(page.locator('#try')).toBeFocused()
   await expect(page.getByRole('heading', { name: 'Попробуй задачу', exact: true })).toBeInViewport()
-  await page.getByRole('button', { name: '6 м/с', exact: true }).click()
-  await expect(page.getByText('Верно. Скорость равна 120 ÷ 20 = 6 м/с.')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const preview = page.getByRole('region', { name: 'Попробуй урок' })
+  await preview.getByRole('button', { name: '4 м/с', exact: true }).click()
+  await expect(preview.getByText('80 м / 120 м', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '6 м/с', exact: true }).click()
+  await expect(preview.getByText('120 м / 120 м', { exact: true })).toBeVisible()
+  await expect(page.getByText('Верно. Скорость равна 120 ÷ 20 = 6 м/с.')).toBeVisible()
   for (const [subject, answer] of [['Алгебра', '32'], ['Геометрия', '120°'], ['Химия', '6'], ['Биология', 'Выбрать на сцене: Трава']] as const) {
     const tab = preview.getByRole('button', { name: subject, exact: true })
     await tab.click()
@@ -57,6 +61,7 @@ test('public homepage opens before the cabinet and mini-games are absent', async
     await preview.getByRole('button', { name: answer, exact: true }).click()
     await expect(preview.getByText(/^Верно\./)).toBeVisible()
   }
+  await expect(preview.getByText('Свет → трава → кузнечик → лягушка', { exact: true })).toBeVisible()
   await expect(preview.getByRole('progressbar', { name: 'Решённые задачи' })).toHaveAttribute('value', '5')
   await expect(page.getByRole('region', { name: 'Предметы' }).getByRole('link')).toHaveCount(5)
   await page.getByRole('link', { name: 'Кабинет', exact: true }).click()
