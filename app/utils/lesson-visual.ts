@@ -278,7 +278,19 @@ function createPondFish(pixi: Pixi, size: number) {
   return { view, tail }
 }
 
+type PondExperiment = { foodSpots: 1 | 2, temperature: number }
+
 function createPondScene(pixi: Pixi, view: Container) {
+  const bank = new pixi.Graphics()
+  bank.rect(0, 0, 640, 145).fill(0xc4edfa)
+  bank.moveTo(0, 85).bezierCurveTo(146, 110, 235, 49, 370, 86)
+    .bezierCurveTo(498, 121, 555, 67, 640, 82).lineTo(640, 145).lineTo(0, 145).closePath().fill(0x98c6ad)
+  for (let i = 0; i < 32; i++) {
+    const x = i * 21
+    const height = 20 + 18 * (1 + Math.sin(i * 1.73))
+    bank.ellipse(x, 125 - height / 2, 22, height / 2).fill(i % 2 ? 0x639d80 : 0x75af83)
+  }
+  bank.rect(0, 116, 640, 29).fill(0xa5c777)
   const water = new pixi.Graphics()
     .moveTo(0, 134).bezierCurveTo(177, 152, 413, 104, 640, 137).lineTo(640, 340).lineTo(0, 340).closePath().fill(0x208aa0)
   const shore = new pixi.Graphics()
@@ -287,7 +299,25 @@ function createPondScene(pixi: Pixi, view: Container) {
   shore.moveTo(0, 135).bezierCurveTo(177, 154, 413, 105, 640, 137).stroke({ color: 0xf0ffd9, width: 4, alpha: 0.8 })
   const halo = new pixi.Graphics().circle(99, 68, 47).fill(0xfff5be)
   const sun = new pixi.Graphics()
-  ball(sun, 99, 68, 30, 0xffe1a0, 0xe5a741)
+  sun.circle(99, 62, 28).fill(0xffdf83).circle(96, 59, 24).fill(0xffedaa)
+  const depth = new pixi.Graphics()
+  for (let i = 0; i < 14; i++) {
+    depth.rect(0, 144 + 14 * i, 640, 14).fill({ color: 0x0b5269, alpha: 0.025 * i })
+  }
+  for (let i = 0; i < 33; i++) {
+    const x = (i * 163) % 640
+    const y = 147 + (i * 17) % 45
+    line(depth, x, y, x + 9 + i % 16, y, 0xffffff, 2, 0.32)
+  }
+  const feeders = [0, 1].map(() => {
+    const feeder = new pixi.Graphics()
+    feeder.roundRect(-29, -7, 58, 13, 6).fill(0x934c22)
+    feeder.roundRect(-28, -9, 56, 10, 5).fill(0xffbc63)
+    for (let i = 0; i < 8; i++) {
+      dot(feeder, (i * 17) % 37 - 18, 14 + i * 5, 3.5, 0xffc564)
+    }
+    return feeder
+  })
   const rays = new pixi.Graphics()
   for (let ray = 0; ray < 4; ray++) {
     const from = 105 + ray * 26
@@ -298,7 +328,9 @@ function createPondScene(pixi: Pixi, view: Container) {
     const plant = new pixi.Graphics()
     plant.moveTo(0, 0).quadraticCurveTo(5, -22 - height * 0.15, 0, -2 - height)
       .stroke({ color: 0x29694f, width: 5, cap: 'round' })
-    plant.ellipse(7, -9 - height * 0.52, 10, 5).fill(0x67a956)
+    for (let i = 1; i < 5; i++) {
+      plant.ellipse(i % 2 ? 8 : -5, -height * i / 4, 9, 4).fill(i % 2 ? 0x97ca69 : 0x57af73)
+    }
     plant.position.set(x, 291)
     return plant
   })
@@ -307,14 +339,15 @@ function createPondScene(pixi: Pixi, view: Container) {
   const bubbles = Array.from({ length: 7 }, (_, index) =>
     new pixi.Graphics().circle(0, 0, 2 + index % 3).stroke({ color: 0xe2fff7, width: 1.4 }))
   const shade = new pixi.Graphics().rect(0, 0, 640, 340).fill(0x162f48)
-  view.addChild(water, shore, halo, sun, rays, ...plants, large.view, small.view, ...bubbles, shade)
+  view.addChild(bank, halo, sun, water, depth, shore, rays, ...plants, ...feeders, large.view, small.view, ...bubbles, shade)
 
   return {
     view,
-    paint(variant: number, illumination: number, progress: number) {
+    paint(variant: number, illumination: number, progress: number, _labels?: boolean, experiment?: PondExperiment) {
       const abiotic = Boolean(variant)
       const light = illumination / 100
-      water.alpha = 0.40 + light * 0.21
+      water.alpha = 0.55 + light * 0.27
+      water.tint = !experiment ? 0xffffff : experiment.temperature < 17 ? 0xbcdfff : experiment.temperature > 24 ? 0xffe6ad : 0xffffff
       halo.alpha = 0.30 + light * 0.40
       sun.alpha = 0.43 + light * 0.57
       rays.alpha = light * (abiotic ? 0.21 : 0.12)
@@ -325,10 +358,23 @@ function createPondScene(pixi: Pixi, view: Container) {
         plant.rotation = 0.17 * Math.sin(phase + index)
         plant.alpha = abiotic ? 0.5 : 0.92
       }
-      large.view.position.set(289 + Math.sin(phase) * 98, 194 + Math.cos(phase) * 10)
-      small.view.position.set(426 + Math.cos(phase) * 42, 245 + Math.sin(phase) * 10)
-      large.view.scale.x = Math.cos(phase) < 0 ? -1 : 1
-      small.view.scale.x = Math.sin(phase) > 0 ? -1 : 1
+      const split = experiment?.foodSpots === 2
+      feeders[0]!.visible = !!experiment
+      feeders[1]!.visible = split
+      feeders[0]!.position.set(split ? 216 : 320, split ? 132 : 126)
+      feeders[1]!.position.set(424, 124)
+      if (experiment) {
+        const approach = (1 - Math.cos(phase)) / 2
+        large.view.position.set(125 + approach * (split ? 62 : 150), 211 - 27 * approach)
+        small.view.position.set(516 - approach * (split ? 71 : 170), 239 - 53 * approach)
+        large.view.scale.x = Math.sin(phase) >= 0 ? 1 : -1
+        small.view.scale.x = -large.view.scale.x
+      } else {
+        large.view.position.set(289 + Math.sin(phase) * 98, 194 + Math.cos(phase) * 10)
+        small.view.position.set(426 + Math.cos(phase) * 42, 245 + Math.sin(phase) * 10)
+        large.view.scale.x = Math.cos(phase) < 0 ? -1 : 1
+        small.view.scale.x = Math.sin(phase) > 0 ? -1 : 1
+      }
       large.view.alpha = abiotic ? 0.53 : 0.94
       small.view.alpha = abiotic ? 0.53 : 0.85
       large.tail.rotation = 0.32 * Math.sin(phase * 6)
@@ -436,7 +482,7 @@ function drawFoodChain(graphics: Graphics, write: WriteLabel, forest: boolean, p
 
 export function createSubjectScene(pixi: Pixi, subject: SubjectSlug, lesson: string): {
   view: Container
-  paint(variant: number, amount: number, progress: number, labels?: boolean): void
+  paint(variant: number, amount: number, progress: number, labels?: boolean, experiment?: PondExperiment): void
 } {
   if (subject === 'physics') throw new Error('Physics uses its own lesson scene')
   const { Container, FillGradient, Graphics } = pixi

@@ -9,11 +9,13 @@ const steps = walkthroughQuestions[String(route.params.lesson)]
 const current = computed(() => steps?.[props.revealed - 1])
 const solved = ref(new Set<number>())
 const mistake = ref<number>()
+const showHint = ref(false)
 const feedback = useTemplateRef<HTMLElement>('feedback')
 const answered = computed(() => !current.value || props.revealed <= (props.solvedSteps ?? 0) || solved.value.has(props.revealed))
 
 watch(() => props.revealed, () => {
   mistake.value = undefined
+  showHint.value = false
 })
 watch([() => props.revealed, answered], () => emit('answered', answered.value), { immediate: true })
 
@@ -64,22 +66,36 @@ async function choose(index: number) {
           :disabled="answered"
           @click="choose(index)"
         >
+          <span
+            class="option-letter"
+            aria-hidden="true"
+          >{{ 'АБВ'[index] }}</span>
           {{ option }}
         </button>
       </div>
     </div>
+    <button
+      v-if="current && !answered && mistake === undefined"
+      type="button"
+      class="walkthrough-hint"
+      :aria-expanded="showHint"
+      @click="showHint = !showHint"
+    >
+      <UIcon name="i-lucide-lightbulb" />
+      {{ showHint ? 'Скрыть подсказку' : 'Показать подсказку' }}
+    </button>
     <div
       ref="feedback"
       role="status"
     >
       <p
-        v-if="answered || mistake !== undefined"
+        v-if="answered || mistake !== undefined || showHint"
         class="walkthrough-feedback"
         :class="{ success: answered }"
       >
         <UIcon :name="answered ? 'i-lucide-circle-check' : 'i-lucide-lightbulb'" />
         <span>
-          <strong v-if="current">{{ answered ? 'Верно!' : 'Попробуй ещё.' }}</strong>
+          <strong v-if="current">{{ answered ? 'Верно!' : mistake !== undefined ? 'Попробуй ещё.' : 'Подсказка' }}</strong>
           {{ answered ? example.steps[revealed - 1] : current?.hint }}
         </span>
       </p>
@@ -168,6 +184,42 @@ async function choose(index: number) {
 }
 .walkthrough-feedback.success { background: #e7f5ed; color: #1c553c; }
 .walkthrough-feedback .iconify { flex: none; margin-top: 2px; font-size: 18px; }
+.walkthrough-hint {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-self: start;
+  color: var(--capsule-accent);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.walkthrough-hint:hover { text-decoration: underline; }
+.option-letter { display: none; }
+@media (min-width: 761px) and (min-height: 830px) {
+  .walkthrough-choices { grid-template-columns: 1fr; gap: 10px; }
+  .walkthrough-choices button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: clamp(50px, 6dvh, 66px);
+    padding: 8px 14px;
+    font-size: 17px;
+    text-align: left;
+  }
+  .option-letter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--capsule-tint);
+    color: var(--capsule-accent);
+  }
+  .walkthrough-hint { min-height: 32px; }
+  .capsule-example-prompt { padding: 15px 17px; }
+}
 @media (max-width: 520px) {
   .capsule-example { gap: 6px; }
   .walkthrough-choices { display: flex; flex-wrap: wrap; }

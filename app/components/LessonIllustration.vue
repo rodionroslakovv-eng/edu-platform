@@ -11,6 +11,7 @@ const props = defineProps<{
   lesson: string
   mode: 'intro' | 'forecast' | 'explore' | 'review'
   previewVariant?: number
+  exampleStep?: number
   workedView?: NonNullable<LessonGuide['exampleViews']>[number]
 }>()
 const emit = defineEmits<{ observation: [text: string] }>()
@@ -28,6 +29,15 @@ const playbackOverride = ref<boolean>()
 const autoplay = computed(() => playbackOverride.value ?? !reducedMotion.value)
 const panel = computed(() => props.illustration.variants[picked.value]!)
 const isPond = props.lesson === 'ecosystems'
+const pondTask = computed(() => isPond && props.exampleStep)
+const foodSpots = ref<1 | 2>(1)
+const temperature = ref(20)
+const largeScreen = ref(false)
+const pondInstruction = computed(() => {
+  if (props.exampleStep === 1) return 'Посмотри, куда плывут рыбы. Если убрать их из пруда, что всё ещё можно будет измерить?'
+  if (props.exampleStep === 2) return 'Уменьши свет до 30% и измени температуру воды. Какие показания можно снять с приборов?'
+  return 'Переключи одну кормушку на две. Сравни, как меняются пути рыб, когда корм лежит в разных местах.'
+})
 const parameter = labParameters[props.lesson]
 const amount = ref(parameter?.start ?? 0)
 const sceneAmount = computed(() => props.workedView?.angle ?? (guided.value ? (preset(picked.value) ?? amount.value) : amount.value))
@@ -50,7 +60,17 @@ let disposed = false
 watch(observation, text => emit('observation', text), { immediate: true })
 
 function paint() {
-  scene?.paint(picked.value, sceneAmount.value, scenePosition.value, props.workedView?.labels)
+  scene?.paint(pondTask.value ? 0 : picked.value, sceneAmount.value, scenePosition.value, props.workedView?.labels,
+    pondTask.value ? { foodSpots: foodSpots.value, temperature: temperature.value } : undefined)
+}
+
+watch([pondTask, foodSpots, temperature], () => {
+  paint()
+  app?.render()
+})
+
+function updateScreen() {
+  largeScreen.value = window.innerWidth > 760 && window.innerHeight >= 780
 }
 
 function syncPlayback() {
@@ -137,6 +157,8 @@ function togglePlayback() {
 
 onMounted(async () => {
   ready.value = true
+  updateScreen()
+  window.addEventListener('resize', updateScreen)
   preference = window.matchMedia('(prefers-reduced-motion: reduce)')
   updateMotionPreference()
   preference.addEventListener('change', updateMotionPreference)
@@ -190,6 +212,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true
+  window.removeEventListener('resize', updateScreen)
   observer?.disconnect()
   preference?.removeEventListener('change', updateMotionPreference)
   document.removeEventListener('visibilitychange', syncPlayback)
@@ -229,10 +252,21 @@ onBeforeUnmount(() => {
         >
           <span class="lesson-pond-light">Свет {{ sceneAmount }}%</span>
           <span
-            v-if="!picked"
+            v-if="pondTask"
+            class="pond-temperature"
+          >Вода {{ temperature }} °C</span>
+          <span
+            v-if="!picked && !pondTask"
             class="lesson-pond-plants"
           >{{ panel.terms[0]?.value }}</span>
-          <span :class="picked ? 'lesson-pond-water' : 'lesson-pond-fish'">{{ panel.terms[1]?.value }}</span>
+          <span
+            v-if="pondTask"
+            class="lesson-pond-fish"
+          >{{ foodSpots === 1 ? 'Одна кормушка' : 'Две кормушки' }}</span>
+          <span
+            v-else
+            :class="picked ? 'lesson-pond-water' : 'lesson-pond-fish'"
+          >{{ panel.terms[1]?.value }}</span>
         </div>
         <div
           v-if="!drawn"
@@ -277,11 +311,32 @@ onBeforeUnmount(() => {
     <details
       v-if="showControls"
       class="lesson-model-settings"
-      :open="mode === 'explore'"
+      :open="mode === 'explore' || (!!exampleStep && largeScreen)"
     >
       <summary>Управление моделью <UIcon name="i-lucide-chevron-down" /></summary>
+      <template v-if="pondTask">
+        <p class="pond-instruction">
+          <UIcon name="i-lucide-eye" />
+          {{ pondInstruction }}
+        </p>
+        <div
+          class="lesson-model-options"
+          role="group"
+          aria-label="Корм для рыб"
+        >
+          <button
+            v-for="count in ([1, 2] as const)"
+            :key="count"
+            type="button"
+            :aria-pressed="foodSpots === count"
+            @click="foodSpots = count"
+          >
+            {{ count === 1 ? 'Одна кормушка' : 'Две кормушки' }}
+          </button>
+        </div>
+      </template>
       <div
-        v-if="showPresets"
+        v-else-if="showPresets"
         class="lesson-model-options"
         role="group"
         :aria-label="illustration.title"
@@ -298,6 +353,16 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <div class="lesson-lab-sliders">
+        <label v-if="pondTask">
+          <span>Температура воды <strong>{{ temperature }} °C</strong></span>
+          <input
+            v-model.number="temperature"
+            type="range"
+            min="10"
+            max="30"
+            aria-label="Температура воды"
+          >
+        </label>
         <label v-if="parameter">
           <span>{{ parameter.label }} <strong>{{ amount }}{{ parameter.unit }}</strong></span>
           <input
@@ -326,3 +391,26 @@ onBeforeUnmount(() => {
     </details>
   </figure>
 </template>
+
+<style scoped>
+.pond-temperature { top: 8%; right: 32%; }
+.pond-instruction {
+  display: flex;
+  gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--lesson-border);
+  border-radius: 12px;
+  background: #ffffffdc;
+  color: var(--study-ink);
+  font-size: 15px;
+  font-weight: 630;
+  line-height: 1.45;
+}
+.pond-instruction .iconify { flex: none; margin-top: 3px; color: var(--capsule-accent); }
+@media (max-width: 760px), (max-height: 740px) {
+  .pond-instruction { margin-bottom: 5px; padding: 5px 8px; font-size: 12px; line-height: 1.3; }
+  .lesson-model-settings:has(.pond-instruction) .lesson-lab-sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-model-settings:has(.pond-instruction) label > span { font-size: 11px; }
+}
+</style>

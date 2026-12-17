@@ -644,7 +644,7 @@
   background: radial-gradient(ellipse at 50% 0, var(--capsule-tint), transparent 68%);
 }
 .capsule-result .capsule-rule, .capsule-result-note { max-width: 58ch; }
-.capsule-sheet[data-kind="example"] { padding-block: 10px; gap: 7px; }
+.capsule-sheet[data-kind="example"] { padding-block: 10px; gap: 7px; align-content: safe center; }
 .capsule-sheet[data-kind="example"] h1 { font-size: clamp(21px, 3.8dvh, 28px); }
 .capsule-sheet[data-kind="forecast"] { align-content: safe center; }
 .capsule-sheet[data-kind="forecast"] h1 { font-size: clamp(21px, 3.8dvh, 34px); }
@@ -696,7 +696,7 @@
     grid-template: 'sheet' minmax(0, 1fr) 'model' minmax(0, .7fr) 'actions' auto / minmax(0, 1fr);
   }
   .capsule-workspace-with-model:has(.lesson-model-settings[open]) { grid-template-rows: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
-  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]) { grid-template-rows: minmax(0, 1fr) minmax(0, .5fr) auto; }
+  .capsule-workspace-with-model:has(.capsule-sheet[data-kind="example"]):not(:has(.lesson-model-settings[open])) { grid-template-rows: minmax(0, 1fr) minmax(0, .5fr) auto; }
   .capsule-main-formula .capsule-workspace-with-model { grid-template: 'sheet' minmax(0, 1fr) 'actions' auto / minmax(0, 1fr); }
   .capsule-main-formula .capsule-model-pane { display: none; }
   .capsule-sheet { padding: 10px 12px; border-radius: 12px; }

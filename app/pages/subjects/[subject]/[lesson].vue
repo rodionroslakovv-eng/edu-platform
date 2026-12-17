@@ -553,6 +553,7 @@ useSeoMeta({ title: lesson.title, description: lesson.description })
             :lesson="lesson.slug"
             :mode="modelMode"
             :preview-variant="previewVariant"
+            :example-step="stage.kind === 'example' ? revealed : undefined"
             :worked-view="workedView"
             @observation="observation = $event"
           />
