@@ -37,8 +37,8 @@ async function solveFormula(page: Page, path: string) {
 
 test('public homepage opens before the cabinet and mini-games are absent', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Пойми, как устроен мир вокруг')
-  await expect(page.getByRole('img', { name: 'Лисёнок Фемо' })).toHaveAttribute('src', '/images/femo-thumb.webp')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Мир точных и естественных наук')
+  await expect(page.getByRole('img', { name: 'Лисёнок Фемо' })).toHaveAttribute('src', '/images/femo.webp')
   await expect(page.getByRole('img', { name: /Лабораторная колба/ })).toBeVisible()
   await expect.poll(() => page.locator('.science-art').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('navigation', { name: 'Основная навигация' })).toHaveCount(0)
@@ -62,7 +62,7 @@ test('public homepage opens before the cabinet and mini-games are absent', async
 
 test('open diagnostics recommend a subject without granting access', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('region', { name: 'Пойми, как устроен мир вокруг' }).getByRole('link', { name: 'Пройти диагностику', exact: true }).click()
+  await page.getByRole('region', { name: 'Мир точных и естественных наук' }).getByRole('link', { name: 'Пройти диагностику', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Входная диагностика' })).toBeVisible()
   for (const [index, item] of entryQuestions.entries()) {
     const selected = index === 0 ? (item.answer + 1) % item.options.length : item.answer

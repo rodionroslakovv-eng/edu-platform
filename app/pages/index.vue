@@ -29,23 +29,19 @@ const questions = [
     >
       <div class="mascot">
         <img
-          src="/images/femo-thumb.webp"
+          src="/images/femo.webp"
           alt="Лисёнок Фемо"
-          width="370"
-          height="400"
+          width="512"
+          height="768"
           fetchpriority="high"
         >
-        <UIcon name="i-lucide-atom" />
-        <UIcon name="i-lucide-flask-conical" />
-        <UIcon name="i-lucide-leaf" />
-        <UIcon name="i-lucide-sigma" />
       </div>
       <div class="intro">
         <p class="grade">
           7 класс · 5 предметов
         </p>
         <h1 id="hero-title">
-          Пойми, как устроен <span>мир вокруг</span>
+          Мир точных <span>и естественных наук</span>
         </h1>
         <p>Ставь опыты, проверяй догадки и решай задачи вместе с FEMO.</p>
         <NuxtLink
@@ -154,16 +150,38 @@ const questions = [
   margin: auto;
   padding-block: 42px;
 }
-.mascot { width: 100%; max-width: 490px; margin: auto; position: relative; aspect-ratio: 1.14; isolation: isolate; }
-.mascot::before, .mascot::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; }
-.mascot::before { inset: 11% 11% 0; background: linear-gradient(145deg, #d6f6ff, #93caff); }
-.mascot::after { inset: 23% -1% 16%; border: 2px dashed #82b3f6; transform: rotate(-26deg); }
-.mascot img { position: absolute; width: 78%; left: 11%; height: 100%; object-fit: contain; object-position: center bottom; clip-path: ellipse(50% 52% at 50% 47%); }
-.mascot > span { position: absolute; width: 15%; height: 17%; }
-.mascot > span:nth-child(2) { left: 5%; top: 13%; color: #3876ee; transform: rotate(-15deg); }
-.mascot > span:nth-child(3) { right: 0; top: 53%; color: #9762ec; transform: rotate(22deg); }
-.mascot > span:nth-child(4) { left: 6%; bottom: 5%; color: #27ac77; transform: rotate(14deg); }
-.mascot > span:nth-child(5) { right: 1%; top: 3%; color: #ffae1b; transform: rotate(14deg); }
+.mascot {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.18;
+  isolation: isolate;
+}
+.mascot::before {
+  content: '';
+  position: absolute;
+  inset: 6% 0 0;
+  background: url('/images/meadow.webp') 84% 60% / cover;
+  border-radius: 59% 41% 46% 54% / 58% 50% 50% 42%;
+  z-index: -2;
+}
+.mascot::after {
+  content: '';
+  position: absolute;
+  inset: 83% 31% 9% 25%;
+  border-radius: 50%;
+  background: #42612848;
+  filter: blur(5px);
+  z-index: -1;
+}
+.mascot img {
+  position: absolute;
+  height: 123%;
+  width: auto;
+  max-width: none;
+  left: 50%;
+  top: -10%;
+  transform: translateX(-50%);
+}
 .intro { text-align: center; display: grid; justify-items: center; }
 .intro .grade { font-size: 15px; color: #be481d; font-weight: 800; margin: 0 0 14px; }
 .intro h1, .playground h2 {
@@ -173,6 +191,7 @@ const questions = [
   letter-spacing: -.04em;
   text-wrap: balance;
 }
+.intro h1 { font-size: clamp(30px, 3.35vw, 48px); }
 .intro h1 span { display: block; color: #265fd9; }
 .intro p, .playground p { margin: 18px 0 28px; max-width: 38ch; text-wrap: balance; font-size: 18px; line-height: 1.5; color: var(--studio-muted); }
 .intro a {
@@ -200,16 +219,12 @@ const questions = [
 .studio-method-steps p { font-size: 15px; font-weight: 500; }
 :global(html.dark .intro .grade) { color: #ffb37f; }
 :global(html.dark .intro h1 span) { color: #83baff; }
-@media (prefers-reduced-motion: no-preference) {
-  .mascot > span:nth-child(even) { animation: fly 5s ease-in-out infinite; }
-  @keyframes fly { 50% { transform: translateY(-9px) rotate(1.5deg); } }
-}
 @media (max-width: 760px) {
   .welcome, .playground { grid-template-columns: 1fr; gap: 12px; text-align: center; }
   .welcome { padding-block: 16px 28px; }
-  .mascot { width: min(82%, 34svh, 320px); margin: auto; }
+  .mascot { width: min(88%, 36svh, 340px); margin: auto; }
   .intro .grade { margin-bottom: 7px; font-size: 13px; }
-  .intro h1, .playground h2 { font-size: clamp(27px, 8vw, 38px); }
+  .intro h1, .playground h2 { font-size: clamp(25px, 7.6vw, 38px); }
   .intro p, .playground p { font-size: 16px; margin: 12px auto 18px; }
   .intro a { min-height: 47px; font-size: 16px; }
   .intro small { font-size: 12px; }

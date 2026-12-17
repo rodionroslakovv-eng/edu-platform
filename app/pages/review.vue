@@ -45,9 +45,9 @@ useSeoMeta({ title: 'Повторение' })
       </div>
       <img
         class="review-fox"
-        src="/images/femo-thumb.webp"
-        width="370"
-        height="400"
+        src="/images/femo.webp"
+        width="512"
+        height="768"
         alt=""
       >
       <div class="review-next-steps">
@@ -167,7 +167,7 @@ useSeoMeta({ title: 'Повторение' })
   font-weight: 800;
 }
 .review-empty .review-train:hover { color: white; background: #174ac6; }
-.review-fox { width: min(100%, 270px); height: auto; justify-self: center; margin: 22px 16% -8px 0; }
+.review-fox { width: min(100%, 260px); height: auto; justify-self: center; margin: -12px 12% -36px 0; }
 .review-next-steps {
   grid-column: 1 / -1;
   display: grid;
@@ -201,7 +201,7 @@ useSeoMeta({ title: 'Повторение' })
 @media (max-width: 670px) {
   .review-empty, .review-next-steps { grid-template-columns: minmax(0, 1fr); }
   .review-empty { position: relative; }
-  .review-fox { position: absolute; width: 65px; top: 8px; right: 12px; margin: 0; border-radius: 50%; }
+  .review-fox { position: absolute; width: 72px; top: -4px; right: 8px; margin: 0; }
   .review-empty-intro { padding: 34px 18px 24px; }
   .review-empty-intro h1 { font-size: clamp(22px, 7vw, 31px); }
   .review-empty-intro p { margin-top: 40px; font-size: 15px; }
