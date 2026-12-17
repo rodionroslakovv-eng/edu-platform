@@ -1,5 +1,6 @@
 import type { Container, Graphics } from 'pixi.js'
 import type { SubjectSlug } from '#shared/learning'
+import { lessonCaption } from './lesson-caption'
 
 export const lessonVisualSize = { width: 640, height: 340 }
 
@@ -77,7 +78,7 @@ function drawAlgebra(graphics: Graphics, write: WriteLabel, powers: boolean, var
       graphics.roundRect(left - 9, 151, groupWidth + 18, 101, 13).fill({ color: colors.violet, alpha: 0.09 })
       graphics.moveTo(left - 5, 162).lineTo(left - 5, 153).lineTo(left + groupWidth + 5, 153).lineTo(left + groupWidth + 5, 162)
         .stroke({ color: colors.violet, width: 2, alpha: 0.54, cap: 'round', join: 'round' })
-      write(`group-${groupIndex}`, `${count}×`, left + groupWidth / 2, 232, 16, colors.violet)
+      write(`group-${groupIndex}`, `${count}×`, left + groupWidth / 2, 238, 16, colors.violet)
     }
     for (let part = 0; part < count; part++) {
       const x = left + part * (cell + innerGap)
@@ -85,8 +86,8 @@ function drawAlgebra(graphics: Graphics, write: WriteLabel, powers: boolean, var
       graphics.roundRect(x, 175, cell, 46, 10).fill({ color: colors.violet, alpha: 0.10 })
       if (reveal > 0) {
         const y = 175 - 11 * Math.sin(reveal * Math.PI)
-        tile(graphics, x, y, cell, 46, negative ? colors.amber : 0xf8f3ff, reveal)
-        write(`tile-${index}`, powers ? (outer ? '−1' : negative ? '−3' : '3') : 'x', x + cell / 2, y + 23, 23, negative ? 0x4f300d : colors.violet, reveal)
+        tile(graphics, x, y, cell, 46, negative ? colors.amber : colors.violet, reveal)
+        write(`tile-${index}`, powers ? (outer ? '−1' : negative ? '−3' : '3') : 'x', x + cell / 2, y + 23, 23, negative ? 0x4f300d : colors.paper, reveal)
       }
       index++
     }
@@ -109,14 +110,17 @@ function sector(graphics: Graphics, x: number, y: number, radius: number, start:
 }
 
 function drawProtractor(graphics: Graphics, crossing: boolean) {
-  const x = 308
-  const y = crossing ? 173 : 270
-  const radius = crossing ? 121 : 185
+  const x = 320
+  const y = crossing ? 154 : 266
+  const radius = crossing ? 127 : 205
+  for (let col = 16; col < 640; col += 24) {
+    for (let row = 14; row < 340; row += 24) dot(graphics, col, row, 1.1, colors.amberInk, 0.16)
+  }
   if (crossing) {
     graphics.circle(x, y, radius + 18).fill({ color: 0xfffaf0, alpha: 0.74 })
     graphics.circle(x, y, radius).stroke({ color: colors.amberInk, alpha: 0.34, width: 1.5 })
   } else {
-    graphics.moveTo(x - radius - 17, y).arc(x, y, radius + 17, -Math.PI, 0).closePath()
+    graphics.moveTo(x - radius - 17, y).arc(x, y, radius + 14, -Math.PI, 0).closePath()
       .fill({ color: 0xfffff8, alpha: 0.64 })
     graphics.arc(x, y, radius, -Math.PI, 0).stroke({ color: colors.amberInk, alpha: 0.31, width: 1.5 })
   }
@@ -130,9 +134,9 @@ function drawProtractor(graphics: Graphics, crossing: boolean) {
 }
 
 function drawAngle(graphics: Graphics, write: WriteLabel, crossing: boolean, variant: number, amount: number, progress: number, labels: boolean) {
-  const x = 308
-  const y = crossing ? 173 : 270
-  const radius = crossing ? 102 : 168
+  const x = 320
+  const y = crossing ? 154 : 266
+  const radius = crossing ? 112 : 188
   const measured = crossing ? 90 + (amount - 90) * progress : Math.max(1, amount * progress)
   const theta = measured * Math.PI / 180
   const dx = Math.cos(theta) * radius
@@ -150,21 +154,29 @@ function drawAngle(graphics: Graphics, write: WriteLabel, crossing: boolean, var
     write('pair', `${variant ? rounded : 180 - rounded}°`, x + 95 * Math.cos(middle), y + 95 * Math.sin(middle), 20, colors.amberInk)
     write('result', variant ? 'Вертикальные углы равны' : 'Смежные углы дают 180°', 320, 320, 22, colors.ink)
   } else {
+    sector(graphics, x, y, 108, -theta, 0, colors.teal, 0.13)
+    graphics.arc(x, y, 205, -theta, 0).stroke({ color: colors.teal, width: 5, cap: 'round' })
     line(graphics, x, y, x + radius, y, colors.amberInk, 5)
     line(graphics, x, y, x + dx, y - dy, colors.teal, 5)
-    sector(graphics, x, y, 66, -theta, 0, colors.teal, 0.22)
+    dot(graphics, x + dx, y - dy, 12, colors.teal, 0.17)
+    dot(graphics, x + dx, y - dy, 7, colors.teal)
+    dot(graphics, x + dx, y - dy, 3, colors.paper)
+    if (measured === 90) {
+      line(graphics, x, y - 24, x + 24, y - 24, colors.teal, 3)
+      line(graphics, x + 24, y - 24, x + 24, y, colors.teal, 3)
+    }
     for (let degree = 0; degree <= 180; degree += 30) {
       const angle = degree * Math.PI / 180
-      write(`degree-${degree}`, `${degree}°`, x + (radius - 19) * Math.cos(angle), y - (radius - 19) * Math.sin(angle) - 12, 18, colors.amberInk)
+      write(`degree-${degree}`, `${degree}°`, x + 241 * Math.cos(angle), y - 238 * Math.sin(angle), 20, degree <= measured ? colors.teal : colors.amberInk)
     }
     if (labels) {
-      dot(graphics, x + dx, y - dy, 6, colors.teal)
       dot(graphics, x + radius, y, 6, colors.amberInk)
-      write('point-k', 'K', x + dx - 28, y - dy - 8, 22, colors.teal)
-      write('point-l', 'L', x - 22, y + 20, 22, colors.ink)
-      write('point-m', 'M', x + radius + 25, y + 4, 22, colors.amberInk)
+      write('point-k', 'K', x + dx + 23, y - dy + 14, 22, colors.teal)
+      write('point-l', 'L', x - 66, y + 21, 22, colors.ink)
+      write('point-m', 'M', x + radius, y + 24, 22, colors.amberInk)
     }
-    write('value', `${Math.round(measured)}°`, 320, 311, 27, colors.teal)
+    graphics.roundRect(271, 286, 98, 44, 22).fill(colors.teal)
+    write('value', `${Math.round(measured)}°`, 320, 307, 26, colors.paper)
   }
   dot(graphics, x, y, 7, colors.ink)
   dot(graphics, x, y, 3, colors.paper)
@@ -194,6 +206,10 @@ function drawMixture(graphics: Graphics, write: WriteLabel, portions: number, pr
   graphics.moveTo(x + 8, 119).bezierCurveTo(226, 100, 414, 131, x + w - 8, 113)
     .lineTo(x + w - 8, 254).quadraticCurveTo(x + w - 8, 274, x + w - 31, 274)
     .lineTo(x + 31, 274).quadraticCurveTo(x + 8, 274, x + 8, 254).closePath().fill({ color: 0x82d7e7, alpha: 0.47 })
+  line(graphics, x + 28, 116, x + 94, 112, 0xffffff, 4, 0.9)
+  for (const [bx, by, radius] of [[128, 188, 5], [142, 201, 3], [504, 142, 4], [232, 134, 4]] as const) {
+    graphics.circle(bx, by, radius).stroke({ color: 0xffffff, width: 2, alpha: 0.85 })
+  }
   line(graphics, x + 17, y + 19, x + 17, 244, 0xffffff, 6, 0.88)
   for (let tick = 0; tick < 4; tick++) line(graphics, x + w - 44, 141 + tick * 24, x + w - 19, 141 + tick * 24, 0x287d8f, 1.4, 0.6)
   const waters = [[147, 155], [220, 154], [299, 157], [376, 158], [464, 153], [179, 213], [255, 223], [332, 215], [414, 218], [482, 223], [143, 246], [379, 252]]
@@ -423,13 +439,13 @@ export function createSubjectScene(pixi: Pixi, subject: SubjectSlug, lesson: str
   paint(variant: number, amount: number, progress: number, labels?: boolean): void
 } {
   if (subject === 'physics') throw new Error('Physics uses its own lesson scene')
-  const { Container, FillGradient, Graphics, Text } = pixi
+  const { Container, FillGradient, Graphics } = pixi
   const view = new Container()
   const background = new Graphics()
   const [from, to] = palettes[subject]
   const gradient = new FillGradient({
-    start: { x: 0.14, y: 0 },
-    end: { x: 0.78, y: 1 },
+    start: { x: 0, y: 0 },
+    end: { x: 0, y: 1 },
     colorStops: [{ offset: 0, color: from }, { offset: 1, color: to }]
   })
   background.rect(0, 0, lessonVisualSize.width, lessonVisualSize.height).fill(gradient)
@@ -442,20 +458,15 @@ export function createSubjectScene(pixi: Pixi, subject: SubjectSlug, lesson: str
   if (subject === 'geometry') drawProtractor(background, lesson === 'adjacent-vertical')
   view.addChild(frame, captions)
 
-  const labels = new Map<string, InstanceType<Pixi['Text']>>()
+  const labels = new Map<string, ReturnType<typeof lessonCaption>>()
   function write(id: string, value: string, x: number, y: number, size: number, color: number, alpha = 1) {
     let label = labels.get(id)
     if (!label) {
-      label = new Text({
-        text: value,
-        style: { fontFamily: 'system-ui, sans-serif', fontSize: size, fontWeight: '700', fill: color }
-      })
-      label.anchor.set(0.5)
+      label = lessonCaption(pixi, size)
       captions.addChild(label)
       labels.set(id, label)
     }
-    if (label.text !== value) label.text = value
-    if (label.style.fill !== color) label.style.fill = color
+    label.updateCaption(value, color)
     label.position.set(x, y)
     label.alpha = alpha
     label.visible = true

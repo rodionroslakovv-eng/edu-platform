@@ -25,26 +25,26 @@ const ready = ref(false)
 const drawn = ref(false)
 const reducedMotion = ref(false)
 const playbackOverride = ref<boolean>()
-const motionEnabled = computed(() => playbackOverride.value ?? !reducedMotion.value)
+const autoplay = computed(() => playbackOverride.value ?? !reducedMotion.value)
 const panel = computed(() => props.illustration.variants[picked.value]!)
 const isPond = props.lesson === 'ecosystems'
 const parameter = labParameters[props.lesson]
 const amount = ref(parameter?.start ?? 0)
 const sceneAmount = computed(() => props.workedView?.angle ?? (guided.value ? (preset(picked.value) ?? amount.value) : amount.value))
-const position = ref(1)
+const position = ref(0)
+const finished = computed(() => !isPond && position.value === 1)
+const motionEnabled = computed(() => autoplay.value && !finished.value)
+const playLabel = computed(() => motionEnabled.value ? 'Пауза' : finished.value ? 'Воспроизвести' : 'Продолжить')
 const scenePosition = computed(() => props.workedView ? 1 : position.value)
 const timelinePosition = computed(() => Math.round(position.value * 100))
 const readout = computed(() => labReadout(props.lesson, picked.value, sceneAmount.value, isPond ? 1 : scenePosition.value))
 const observation = computed(() => readout.value?.note ?? panel.value.explanation)
 const duration = isPond ? 6000 : (props.subject === 'physics' ? 4800 : 3000)
-const cycle = duration + (isPond ? 0 : 1100)
-let elapsed = 0
 let visible = false
 let app: Application | undefined
 let scene: ReturnType<typeof createSubjectScene> | undefined
 let observer: IntersectionObserver | undefined
 let preference: MediaQueryList | undefined
-let inspection: ReturnType<typeof setTimeout> | undefined
 let disposed = false
 
 watch(observation, text => emit('observation', text), { immediate: true })
@@ -55,31 +55,28 @@ function paint() {
 
 function syncPlayback() {
   if (!app) return
-  if (!props.workedView && motionEnabled.value && visible && !document.hidden && !inspection) app.start()
+  if (!props.workedView && motionEnabled.value && visible && !document.hidden) app.start()
   else app.stop()
 }
 
 function frame(ticker: Ticker) {
-  elapsed = (elapsed + ticker.deltaMS) % cycle
-  const next = Math.min(elapsed / duration, 1)
-  if (next === position.value) return
-  position.value = next
+  const next = position.value + ticker.deltaMS / duration
+  position.value = isPond ? next % 1 : Math.min(next, 1)
   paint()
+  if (finished.value) syncPlayback()
+}
+
+function resetPlayback() {
+  if (!isPond) position.value = autoplay.value ? 0 : 1
+  paint()
+  app?.render()
+  syncPlayback()
 }
 
 function updateMotionPreference() {
   reducedMotion.value = preference?.matches ?? false
   playbackOverride.value = undefined
-  syncPlayback()
-}
-
-function holdFrame() {
-  clearTimeout(inspection)
-  inspection = setTimeout(() => {
-    inspection = undefined
-    syncPlayback()
-  }, 1800)
-  syncPlayback()
+  resetPlayback()
 }
 
 function preset(index: number) {
@@ -100,15 +97,7 @@ function selected(index: number) {
 function applyVariant(index: number) {
   const value = preset(index)
   if (value !== undefined) amount.value = value
-  if (!isPond) {
-    position.value = motionEnabled.value ? 0 : 1
-    elapsed = position.value * duration
-  }
-  clearTimeout(inspection)
-  inspection = undefined
-  paint()
-  app?.render()
-  syncPlayback()
+  resetPlayback()
 }
 
 function select(index: number) {
@@ -118,13 +107,7 @@ function select(index: number) {
 
 watch(variant, applyVariant)
 watch(() => props.previewVariant, () => {
-  if (!guided.value) return
-  if (!isPond) {
-    position.value = motionEnabled.value ? 0 : 1
-    elapsed = position.value * duration
-  }
-  paint()
-  app?.render()
+  if (guided.value) resetPlayback()
 })
 watch([() => props.mode, () => props.workedView], () => {
   paint()
@@ -140,17 +123,16 @@ function adjust(event: Event, control: 'position' | 'amount') {
     amount.value = value
     if (!isPond) position.value = 1
   }
-  if (!isPond) elapsed = position.value * duration
+  if (!isPond && control === 'position') playbackOverride.value = false
   paint()
   app?.render()
-  if (!isPond) holdFrame()
+  syncPlayback()
 }
 
 function togglePlayback() {
   playbackOverride.value = !motionEnabled.value
-  clearTimeout(inspection)
-  inspection = undefined
-  syncPlayback()
+  if (finished.value) resetPlayback()
+  else syncPlayback()
 }
 
 onMounted(async () => {
@@ -167,7 +149,7 @@ onMounted(async () => {
       ...(props.subject === 'physics' ? physicsSceneSize : lessonVisualSize),
       preference: 'canvas',
       backgroundAlpha: 0,
-      resolution: Math.min(window.devicePixelRatio, isPond ? 1.5 : 2),
+      resolution: isPond ? Math.min(window.devicePixelRatio, 1.5) : 2,
       autoDensity: true,
       autoStart: false,
       sharedTicker: false
@@ -208,7 +190,6 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true
-  clearTimeout(inspection)
   observer?.disconnect()
   preference?.removeEventListener('change', updateMotionPreference)
   document.removeEventListener('visibilitychange', syncPlayback)
@@ -224,11 +205,12 @@ onBeforeUnmount(() => {
         v-if="drawn && !workedView"
         type="button"
         class="lesson-model-play"
-        :aria-label="motionEnabled ? 'Пауза' : 'Продолжить движение'"
+        :aria-label="playLabel === 'Продолжить' ? 'Продолжить движение' : playLabel"
+        :data-finished="finished"
         @click="togglePlayback"
       >
-        <UIcon :name="motionEnabled ? 'i-lucide-pause' : 'i-lucide-play'" />
-        <span>{{ motionEnabled ? 'Пауза' : 'Продолжить' }}</span>
+        <UIcon :name="motionEnabled ? 'i-lucide-pause' : finished ? 'i-lucide-rotate-ccw' : 'i-lucide-play'" />
+        <span>{{ playLabel }}</span>
       </button>
     </figcaption>
     <div class="lesson-model-display">

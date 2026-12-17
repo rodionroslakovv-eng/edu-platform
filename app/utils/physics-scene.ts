@@ -1,4 +1,5 @@
 import type { Container, Graphics } from 'pixi.js'
+import { lessonCaption } from './lesson-caption'
 import { tripDistance } from './lesson-lab'
 
 type Pixi = typeof import('pixi.js')
@@ -19,12 +20,8 @@ function segment(graphics: Graphics, x1: number, y1: number, x2: number, y2: num
 }
 
 function caption(pixi: Pixi, value: string, options: { size?: number, color?: number, align?: number } = {}) {
-  const label = new pixi.Text({
-    text: value,
-    resolution: 2,
-    style: { fontFamily: 'Arial, sans-serif', fontSize: options.size ?? 21, fontWeight: 'bold', fill: options.color ?? navy }
-  })
-  label.anchor.set(options.align ?? 0.5, 0.5)
+  const label = lessonCaption(pixi, options.size ?? 21, options.align)
+  label.updateCaption(value, options.color ?? navy)
   return label
 }
 
@@ -35,7 +32,7 @@ function sign(pixi: Pixi, value: string, color: number, background: number, size
   view.addChild(panel, label)
 
   function setText(text: string) {
-    label.text = text
+    label.updateCaption(text, color)
     const width = label.width + 29
     const height = size + 14
     panel.clear().roundRect(-width / 2, -height / 2, width, height, 9).fill(background)
@@ -313,8 +310,8 @@ function speedScene(pixi: Pixi, view: Container): Paint {
     shelter.visible = pauseLabel.visible = stop > 0
     const distanceText = `${numberFormat.format(distance)} км / 9 км`
     const timeText = `${numberFormat.format(elapsed)} / ${totalTime} мин`
-    if (distanceValue.text !== distanceText) distanceValue.text = distanceText
-    if (timeValue.text !== timeText) timeValue.text = timeText
+    distanceValue.updateCaption(distanceText, teal)
+    timeValue.updateCaption(timeText, 0x875128)
 
     const width = end - start
     const middle = start + width / 2

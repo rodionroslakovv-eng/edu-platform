@@ -12,6 +12,12 @@
   box-shadow: 0 12px 40px #1c26390b;
 }
 
+@media (max-height: 740px) {
+  .capsule-opening-head, .capsule-opening-body { gap: 9px; }
+  .capsule-sheet[data-kind="opening"] { padding-block: 12px; }
+  .capsule-teaching-point:has(h2) { padding: 9px 12px; }
+}
+
 .lesson-model-plot {
   position: relative;
   display: grid;
@@ -106,9 +112,7 @@
 .lesson-model-terms small { color: #55617a; font-size: 11px; font-weight: 650; }
 .lesson-model-operator { color: var(--subject); font-size: 15px; font-weight: 850; }
 
-.lesson-model-options { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-
-.lesson-model-options button, .lesson-model-play {
+.lesson-model-play {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -124,13 +128,8 @@
   line-height: 1.3;
 }
 
-.lesson-model-options button:hover:not(:disabled), .lesson-model-play:hover { background: #f4f4fa; }
+.lesson-model-play:hover { background: #f4f4fa; }
 
-.lesson-model-options [aria-pressed="true"] {
-  border-color: var(--lesson-border);
-  background: var(--tint);
-  color: var(--subject);
-}
 
 .lesson-model-play { margin-left: auto; }
 .lesson-model-play .iconify { color: var(--subject); }
@@ -225,7 +224,9 @@
   padding: clamp(10px, 1.8dvh, 18px);
   border: 1px solid var(--lesson-border);
   border-radius: 17px;
-  background: linear-gradient(164deg, #fffdfb 39%, color-mix(in srgb, var(--capsule-tint) 33%, #fffdfb));
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--capsule-accent) 11%, transparent) 1px, transparent 1.2px) center / 18px 18px,
+    linear-gradient(155deg, #fff, var(--capsule-tint));
 }
 
 .capsule-progress { margin-bottom: 12px; }
@@ -265,7 +266,8 @@
   background: #fffdfb;
 }
 .capsule-sheet[data-kind="opening"] {
-  background: radial-gradient(ellipse at 100% 0, var(--capsule-tint), transparent 65%), #fffdfb;
+  background: radial-gradient(ellipse at 100% 0, var(--capsule-tint), transparent 58%), #fffdfb;
+  align-content: safe center;
 }
 .capsule-stage-label {
   width: fit-content;
@@ -274,13 +276,14 @@
   font-size: clamp(12px, 2vw, 14px);
   font-weight: 850;
 }
+.capsule-stage-label .iconify { font-size: 1.2em; }
 .capsule-sheet h1 {
   max-width: 28ch;
   margin: 0;
   color: var(--study-ink);
   font-size: clamp(23px, min(4.9dvh, 5vw), 43px);
   font-weight: 850;
-  letter-spacing: -.054em;
+  letter-spacing: -.038em;
   line-height: 1.11;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -333,12 +336,64 @@
   place-items: center;
   container-type: size;
 }
-.capsule .lesson-model-plot { width: min(100%, calc(100cqh * 640 / 340)); }
+.capsule .lesson-model-plot {
+  width: min(100%, calc(100cqh * 640 / 340));
+  border-radius: 15px;
+  box-shadow: 0 0 0 1px #20365617, 0 6px 16px #2036560f;
+}
+.capsule .lesson-model-plot:has(canvas) { background: #fff; }
+.capsule-reference-choice, .lesson-model-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.capsule-reference-choice button, .lesson-model-options button {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 9px;
+  min-height: 40px;
+  border: 1px solid var(--lesson-border);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--study-ink);
+  font-size: 13px;
+  font-weight: 760;
+  cursor: pointer;
+}
+.capsule-reference-choice button[aria-pressed="true"], .lesson-model-options button[aria-pressed="true"] {
+  border-color: var(--capsule-accent);
+  background: var(--capsule-accent);
+  color: #fff;
+  box-shadow: 0 3px 7px #14264117;
+}
+.capsule-reference-choice button:hover, .lesson-model-options button:hover:not(:disabled) {
+  outline: 2px solid var(--lesson-border);
+  outline-offset: 1px;
+}
 .capsule .lesson-model-options button, .capsule .lesson-model-play { font-size: 13px; }
 .capsule .lesson-model:not(:has(.lesson-lab-readout, .lesson-model-terms)) .lesson-model-heading { grid-column: 1 / -1; }
 .capsule .lesson-model:has(.lesson-lab-readout, .lesson-model-terms) .lesson-model-heading > span { display: none; }
 .capsule .lesson-model-terms, .capsule .lesson-lab-readout { grid-area: status; }
-.capsule .lesson-lab-readout { align-items: center; padding-block: 4px; }
+.capsule .lesson-lab-readout {
+  align-items: center;
+  padding-block: 4px;
+  background: #ffffffef;
+  border-radius: 11px;
+}
+.lesson-model-heading .lesson-model-play[data-finished="true"] {
+  color: #fff;
+  background: var(--study-ink);
+  border-color: var(--study-ink);
+}
+.lesson-model-play[data-finished="true"] .iconify { color: inherit; }
+@media (max-width: 510px) {
+  .capsule .lesson-lab-readout > span { display: none; }
+  .capsule .lesson-lab-readout { justify-content: center; padding-inline: 4px; }
+  .capsule .lesson-model-play { font-size: 12px; }
+}
 .capsule .lesson-lab-instruction { font-size: clamp(14px, 2.35dvh, 17px); }
 .capsule .lesson-lab-sliders { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
 .lesson-model-heading {
@@ -381,8 +436,8 @@
   display: grid;
   gap: 5px;
   padding: 12px 14px;
-  border-left: 3px solid var(--capsule-accent);
-  border-radius: 0 10px 10px 0;
+  border: 1px solid var(--lesson-border);
+  border-radius: 14px;
   background: var(--capsule-tint);
   color: #34465c;
   line-height: 1.5;
@@ -392,6 +447,13 @@
 
 .capsule-opening-head, .capsule-opening-body { display: grid; gap: clamp(11px, 2vw, 17px); }
 .capsule-teaching-point { max-width: 51ch; color: #33445e; }
+.capsule-teaching-point:has(h2) {
+  padding: clamp(10px, 1.7dvh, 18px);
+  border-radius: 15px;
+  border: 1px solid var(--lesson-border);
+  background: #ffffffda;
+  box-shadow: 0 4px 12px #20365608;
+}
 .capsule-teaching-point h2 { margin-bottom: 6px; color: var(--capsule-accent); font-size: 16px; font-weight: 850; }
 .capsule-teaching-point p { font-size: clamp(16px, 1.75vw, 20px); line-height: 1.55; }
 .capsule-conclusion {
@@ -581,6 +643,7 @@
   .capsule-actions { padding: 5px 2px env(safe-area-inset-bottom); }
   .capsule-actions > * { min-height: 42px; }
   .capsule-opening-head, .capsule-opening-body { gap: 6px; }
+  .capsule-teaching-point:has(h2) { padding: 8px 10px; }
   .capsule-lead, .capsule-teaching-point p { font-size: 14px; line-height: 1.45; }
   .capsule-conclusion { padding: 8px; font-size: 13px; line-height: 1.4; }
   .capsule-example-prompt { padding: 9px 11px; font-size: 14px; line-height: 1.45; }
