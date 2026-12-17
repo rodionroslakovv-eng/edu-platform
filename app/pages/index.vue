@@ -19,56 +19,43 @@ const questions = [
   { title: 'Можно ли выбрать один предмет?', answer: 'Да. В подписку можно добавить от одного до пяти предметов. В кабинете появятся уроки и тесты по выбранным предметам.' },
   { title: 'Можно ли продолжить урок позже?', answer: 'Да. Открой урок в том же браузере. FEMO запоминает, на каком шаге ты остановился, и сохраняет ответы.' }
 ]
-
-function scrollToPreview(event: MouseEvent) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  const preview = document.getElementById('try')
-  if (!preview) return
-  event.preventDefault()
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  preview.focus({ preventScroll: true })
-  preview.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
-}
 </script>
 
 <template>
   <div class="studio-landing">
-    <section
-      class="welcome"
-      aria-labelledby="hero-title"
-    >
-      <div class="mascot">
-        <img
-          src="/images/femo.webp"
-          alt="Лисёнок Фемо"
-          width="512"
-          height="768"
-          fetchpriority="high"
-        >
-      </div>
-      <div class="intro">
-        <p class="grade">
-          7 класс · 5 предметов
-        </p>
-        <h1 id="hero-title">
-          Мир точных <span>и естественных наук</span>
-        </h1>
-        <p>Ставь опыты, проверяй догадки и решай задачи вместе с FEMO.</p>
-        <NuxtLink
-          class="begin"
-          to="/start"
-        >
-          Пройти диагностику <UIcon name="i-lucide-arrow-right" />
-        </NuxtLink>
-        <a
-          class="sample"
-          href="#try"
-          @click="scrollToPreview"
-        >Попробовать задачу</a>
-        <small>{{ entryQuestions.length }} вопросов бесплатно и без регистрации</small>
-      </div>
-    </section>
-    <SubjectCatalog compact />
+    <div class="landing-first-screen">
+      <section
+        class="welcome"
+        aria-labelledby="hero-title"
+      >
+        <div class="mascot">
+          <img
+            src="/images/femo.webp"
+            alt="Лисёнок Фемо"
+            width="512"
+            height="768"
+            fetchpriority="high"
+          >
+        </div>
+        <div class="intro">
+          <p class="grade">
+            7 класс · 5 предметов
+          </p>
+          <h1 id="hero-title">
+            Мир точных <span>и естественных наук</span>
+          </h1>
+          <p>Ставь опыты, проверяй догадки и решай задачи вместе с FEMO.</p>
+          <NuxtLink
+            class="begin"
+            to="/start"
+          >
+            Пройти диагностику <UIcon name="i-lucide-arrow-right" />
+          </NuxtLink>
+          <small>{{ entryQuestions.length }} вопросов бесплатно и без регистрации</small>
+        </div>
+      </section>
+      <SubjectCatalog compact />
+    </div>
     <div class="studio-public-container studio-landing-content">
       <section
         id="try"
@@ -149,22 +136,29 @@ function scrollToPreview(event: MouseEvent) {
 </template>
 
 <style scoped>
+.landing-first-screen {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-block-size: calc(100dvh - var(--public-header-height));
+  background: radial-gradient(ellipse at 27% 42%, #dbeaab48, transparent 55%);
+}
+:global(html.dark .landing-first-screen) {
+  background: radial-gradient(ellipse at 27% 42%, #b8d28729, transparent 55%);
+}
 .welcome {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: clamp(28px, 5vw, 80px);
   color: var(--studio-ink);
-}
-.welcome {
   width: min(1100px, 92%);
-  min-height: clamp(510px, 71svh, 740px);
-  margin: auto;
-  padding-block: 42px;
+  margin-inline: auto;
+  padding-block: clamp(14px, 4svh, 42px);
 }
 .mascot {
   position: relative;
-  width: 100%;
+  width: min(100%, 74svh);
+  margin-inline: auto;
   aspect-ratio: 1.18;
   isolation: isolate;
 }
@@ -219,7 +213,6 @@ function scrollToPreview(event: MouseEvent) {
   margin-bottom: 16px;
 }
 .begin { background: #285fe4; color: white; box-shadow: 0 4px #1640ab; }
-.sample { color: var(--studio-ink); border: 2px solid var(--studio-line); box-shadow: 0 3px var(--studio-line); }
 .intro a:hover { filter: brightness(1.1); transform: translateY(-1px); }
 .intro a:active { box-shadow: none; transform: translateY(3px); }
 .intro small { color: var(--studio-muted); font-size: 13px; }
@@ -236,13 +229,35 @@ function scrollToPreview(event: MouseEvent) {
 :global(html.dark .intro .grade) { color: #ffb37f; }
 :global(html.dark .intro h1 span) { color: #83baff; }
 @media (max-width: 760px) {
-  .welcome { grid-template-columns: 1fr; gap: 12px; text-align: center; }
-  .welcome { padding-block: 16px 28px; }
-  .mascot { width: min(88%, 36svh, 340px); margin: auto; }
+  .welcome {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: clamp(12px, 3svh, 24px);
+    padding-block: 14px 20px;
+  }
+  .mascot { width: min(88%, 32svh, 340px); }
   .intro .grade { margin-bottom: 7px; font-size: 13px; }
   .intro h1, .playground h2 { font-size: clamp(25px, 7.6vw, 38px); }
   .intro p { font-size: 16px; margin: 12px auto 18px; }
   .intro a { min-height: 47px; font-size: 16px; }
   .intro small { font-size: 12px; }
+}
+@media (max-width: 760px) and (max-height: 610px) {
+  .welcome { gap: 10px; padding-block: 10px 14px; }
+  .mascot { width: min(77%, 28svh, 238px); }
+  .intro p { margin-block: 8px 14px; }
+  .intro a { margin-bottom: 10px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(10px, 3vw, 28px);
+    padding-block: 8px;
+  }
+  .mascot { width: min(100%, 59svh); }
+  .intro .grade { margin-bottom: 6px; font-size: 12px; }
+  .intro h1 { font-size: clamp(21px, 3.45vw, 30px); }
+  .intro p { font-size: 14px; margin-block: 8px 12px; }
+  .intro a { min-height: 42px; margin-bottom: 10px; font-size: 14px; }
 }
 </style>

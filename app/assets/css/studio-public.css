@@ -1,6 +1,8 @@
 .studio-public-site {
   --public-inset: clamp(20px, 4.1vw, 64px);
   --public-radius: 26px;
+  --public-header-content-height: 73px;
+  --public-header-height: calc(var(--public-header-content-height) + 1px);
   background: var(--studio-paper);
   color: var(--studio-ink);
 }
@@ -18,7 +20,7 @@
 }
 
 .studio-public-site .public-header-content {
-  min-height: 73px;
+  min-height: var(--public-header-content-height);
 }
 
 .studio-public-site .skip-link:not(:focus) {
@@ -556,9 +558,9 @@
   .studio-public-site {
     --public-inset: clamp(16px, 4.7vw, 28px);
     --public-radius: 19px;
+    --public-header-content-height: 60px;
   }
 
-  .studio-public-site .public-header-content { min-height: 60px; }
   .studio-public-site .studio-public-brand { gap: 7px; }
   .studio-public-site .public-header nav { display: none; }
   .studio-public-cabinet { min-height: 40px; padding-inline: 11px; font-size: 13px; }

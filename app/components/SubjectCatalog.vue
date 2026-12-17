@@ -128,4 +128,9 @@ const ownedCourses = computed(() => courses.value.map(({ lessons, ...course }) =
   .choices { justify-content: space-evenly; gap: 4px; padding: 16px 3px; }
   .choices a { flex-direction: column; font-size: clamp(10px, 2.7vw, 15px); gap: 5px; }
 }
+@media (orientation: landscape) and (max-height: 520px) {
+  .choices { gap: 5px; padding: 8px 4px; }
+  .choices a { flex-direction: row; gap: 5px; font-size: 12px; }
+  .choices a > span { width: 30px; height: 30px; border-radius: 9px; font-size: 17px; }
+}
 </style>
