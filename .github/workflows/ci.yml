@@ -1,0 +1,60 @@
+name: FEMO checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: femo
+          POSTGRES_PASSWORD: femo_ci
+          POSTGRES_DB: femo_ci
+        ports:
+          - '5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U femo -d femo_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://femo:femo_ci@127.0.0.1:5432/femo_ci
+      BETTER_AUTH_SECRET: femo-ci-only-769fdca7-8560-4b8b-bdd2-93061591f698
+      BETTER_AUTH_URL: http://127.0.0.1:3017
+      FEMO_SUBJECT_MONTHLY_KZT: '3990'
+      FEMO_KASPI_PAY_URL: https://pay.kaspi.kz/pay/ci-fixture
+      FEMO_E2E_POSTGRES: '1'
+      FEMO_TEST_PRODUCTION: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - name: Locate pnpm store
+        id: pnpm-store
+        run: echo "dir=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-store.outputs.dir }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test --run --hookTimeout=30000
+      - run: pnpm db:migrate
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore

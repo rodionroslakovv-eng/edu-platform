@@ -1,0 +1,116 @@
+<script setup lang="ts">
+import { authClient } from '~/utils/auth-client'
+
+const { activity, ready, setName } = useFemoActivity()
+const { access, refreshAccess } = useFemoAccess()
+const name = ref('')
+const saved = ref(false)
+const exiting = ref(false)
+const exitError = ref(false)
+const profileName = computed(() => activity.value.name || access.value?.account?.name || '')
+const displayName = computed(() => profileName.value || 'Ученик FEMO')
+const initials = computed(() => Array.from(displayName.value)[0]?.toLocaleUpperCase('ru-RU'))
+
+watch(profileName, (value) => {
+  name.value = value
+}, { immediate: true })
+
+function save() {
+  setName(name.value)
+  saved.value = true
+}
+
+async function exit() {
+  exiting.value = true
+  exitError.value = false
+  try {
+    if (access.value?.account?.preview) {
+      await $fetch('/api/preview', { method: 'DELETE' })
+    } else {
+      const { error } = await authClient.signOut()
+      if (error) throw error
+    }
+    await refreshAccess()
+    await navigateTo('/')
+  } catch {
+    exitError.value = true
+  } finally {
+    exiting.value = false
+  }
+}
+
+useSeoMeta({ title: 'Профиль' })
+</script>
+
+<template>
+  <div class="page-container feature-page studio-support">
+    <FeatureHeader
+      title="Профиль"
+      icon="i-lucide-circle-user-round"
+    />
+    <div class="studio-split studio-profile">
+      <form
+        class="studio-card studio-controls feature-form"
+        @submit.prevent="save"
+      >
+        <div class="studio-profile-name">
+          <span
+            class="studio-avatar"
+            aria-hidden="true"
+          >{{ initials }}</span>
+          <div><h2>{{ displayName }}</h2><span class="studio-meta">7 класс</span></div>
+        </div>
+        <label class="feature-field">
+          Имя в кабинете
+          <input
+            v-model="name"
+            type="text"
+            :disabled="!ready"
+            maxlength="50"
+            placeholder="Как тебя зовут?"
+            @input="saved = false"
+          >
+        </label>
+        <button
+          type="submit"
+          class="button button-dark"
+          :disabled="!ready"
+        >
+          Сохранить
+        </button>
+        <p
+          v-if="saved"
+          class="studio-save-note"
+          role="status"
+        >
+          <UIcon name="i-lucide-circle-check" /> Профиль сохранён
+        </p>
+      </form>
+      <aside class="studio-card studio-controls">
+        <h2>Аккаунт</h2>
+        <NuxtLink
+          v-if="!access?.publicDemo"
+          class="studio-setting"
+          to="/subscribe"
+        >
+          <UIcon name="i-lucide-layers" /> Управлять подпиской <UIcon name="i-lucide-arrow-up-right" />
+        </NuxtLink>
+        <button
+          class="studio-setting studio-setting-exit"
+          type="button"
+          :disabled="exiting"
+          @click="exit"
+        >
+          <UIcon name="i-lucide-log-out" /> {{ access?.account?.preview ? 'Завершить демо' : 'Выйти из аккаунта' }}
+        </button>
+        <p
+          v-if="exitError"
+          class="studio-meta"
+          role="alert"
+        >
+          Не удалось завершить сеанс. Попробуй ещё раз.
+        </p>
+      </aside>
+    </div>
+  </div>
+</template>
